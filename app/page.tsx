@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Header from "@/components/Header";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,71 +27,49 @@ export default function LoginPage() {
     router.push("/home");
   };
 
+  // Figma "PWA- Inicio de Sesión": móvil 442 (bloque 333 en y270) y escritorio 1920 (bloque 529 en y259)
+  const field = "w-full h-[32px] rounded-[12px] bg-[#F3ECE4] px-[10px] md:px-4 text-[16px] leading-[21px] text-[#54432B] placeholder-[#54432B] md:font-medium md:placeholder:font-medium outline-none";
   return (
-    <div
-      className="relative min-h-svh w-full flex flex-col"
-      style={{
-        backgroundImage: `url('/images/login-bg.jpg')`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70" />
+    <LanguageProvider>
+      <div className="relative min-h-svh w-full flex flex-col" style={{ backgroundImage: "url('/images/login-bg.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.7) 100%)" }} />
+        <div className="relative z-10"><Header minimal /></div>
 
-      {/* Logo */}
-      <div className="relative z-10 pt-12 flex justify-center">
-        <img src="/images/logo-hotel-termas.svg" alt="Hotel Termas de Chillán" className="h-16 object-contain drop-shadow-lg" />
-      </div>
+        <div className="relative z-10 flex-1 flex flex-col items-center px-[30px] pt-[185px] md:pt-[174px] pb-6">
+          <div className="w-full max-w-[333px] md:max-w-[529px]" style={{ filter: "drop-shadow(2px 3px 5px rgba(0,0,0,0.10))" }}>
+            <h1 className="text-center text-[#FFFBF3] text-[32px] leading-[42px] md:text-[48px] md:leading-[62px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700 }}>
+              <span className="md:hidden">Para iniciar tu viaje, ingresa los siguientes datos:</span>
+              <span className="hidden md:inline">Para iniciar tu viaje, por favor ingresa los siguientes datos:</span>
+            </h1>
 
-      {/* Form — centered on desktop */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-8 pt-10 pb-4">
-        <div className="w-full max-w-sm">
-          <p className="font-playfair text-white text-[22px] font-bold text-center leading-snug mb-8 drop-shadow">
-            Para iniciar tu viaje,<br />por favor ingresa los<br />siguientes datos:
-          </p>
-
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <input
-              type="text"
-              placeholder="Nombre y Apellido"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setError(""); }}
-              className="w-full bg-white/90 rounded-full px-5 py-3 text-[14px] text-[#3D2B1F] placeholder-[#9B9280] outline-none focus:bg-white transition"
-            />
-            <input
-              type="email"
-              placeholder="Correo Electrónico"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setError(""); }}
-              className="w-full bg-white/90 rounded-full px-5 py-3 text-[14px] text-[#3D2B1F] placeholder-[#9B9280] outline-none focus:bg-white transition"
-            />
-            <label className="flex items-center gap-3 cursor-pointer mt-1">
-              <div className="relative shrink-0">
+            <form onSubmit={handleSubmit} className="flex flex-col mt-[59px] md:mt-[46px] md:px-[3px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
+              <input type="text" placeholder="Nombre y Apellido" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} className={field} />
+              <input type="email" placeholder="Correo Electrónico" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} className={`${field} mt-[18px]`} />
+              <label className="flex items-start gap-[9px] md:gap-[10px] cursor-pointer mt-[46px] md:-mx-[3px]">
                 <input type="checkbox" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); setError(""); }} className="sr-only" />
-                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all ${accepted ? "bg-[#1B4332] border-[#1B4332]" : "border-white/60 bg-white/20"}`}>
-                  {accepted && <svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3.5 6L8 1" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                </div>
-              </div>
-              <span className="text-[12px] text-white/80">Leí y acepto los términos y condiciones.</span>
-            </label>
-            {error && <p className="text-red-300 text-[12px] text-center">{error}</p>}
-            <button
-              type="submit"
-              className="mx-auto mt-2 bg-[#1B4332] text-white rounded-full px-12 py-3 font-semibold text-[15px] active:scale-[0.98] transition-transform shadow-lg"
-            >
-              Comenzar
-            </button>
-          </form>
+                <span className="w-5 h-5 rounded-[6px] bg-[#FFFBF3] shrink-0 flex items-center justify-center">
+                  {accepted && <svg width="12" height="9" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3.5 6L8 1" stroke="#215732" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                </span>
+                <span className="text-[#FFFBF3] text-[16px] leading-[21px] md:text-[18px] md:leading-[23px]">Leí y Acepto los Términos y Condiciones</span>
+              </label>
+              {error && <p className="text-red-300 text-[14px] text-center mt-3 -mb-[33px]" style={{ lineHeight: "21px" }}>{error}</p>}
+              <button
+                type="submit"
+                className="mx-auto mt-[53px] md:mt-[51px] h-[32px] w-[117px] md:w-[104px] rounded-[24px] text-[#FFFBF3] text-[16px] leading-[21px] font-medium active:scale-[0.98] transition-transform"
+                style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" }}
+              >
+                Continuar
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div className="relative z-10 text-center pb-8">
+          <a href="/admin/login" className="text-white/40 text-[11px] underline underline-offset-2">
+            Acceso administradores
+          </a>
         </div>
       </div>
-
-      <div className="relative z-10 text-center pb-8">
-        <a href="/admin/login" className="text-white/40 text-[11px] underline underline-offset-2">
-          Acceso administradores
-        </a>
-      </div>
-    </div>
+    </LanguageProvider>
   );
 }

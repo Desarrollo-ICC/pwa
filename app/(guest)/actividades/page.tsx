@@ -318,6 +318,9 @@ function ActivitySlider({ activities, catImage, minH }: { activities: Activity[]
   );
 }
 
+// Desfase del título de cabecera por categoría en móvil (el Figma no lo ubica igual en todas)
+const CAT_HERO_DY: Record<string, number> = { "Bicicleta": -13, "Niños": -7, "Deportes de Nieve": 8, "Exploración & Naturaleza": 8, "Otras Actividades": -4 };
+
 export default function ActividadesPage() {
   const [season, setSeason] = useState<"verano" | "invierno">("verano");
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -510,7 +513,7 @@ export default function ActividadesPage() {
               />
               <div className="absolute inset-0 bg-black/40" />
               {/* Category title centered */}
-              <div className="hero-title absolute inset-0 flex items-center justify-center">
+              <div className="hero-title absolute inset-0 flex items-center justify-center" style={{ "--hero-dy": `${CAT_HERO_DY[selectedCat ?? ""] ?? 0}px` } as React.CSSProperties}>
                 <h2 className="font-playfair font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1.05, color: 'white', maxWidth: 340 }}>
                   {selectedCat}
                 </h2>

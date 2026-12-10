@@ -104,7 +104,7 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
         {menuCats.length === 1 && (
           <>
             {rule}
-            <h2 style={h2} className="d-h2 mb-5">{uiText(`Título carta — ${restaurant}`, cfg.menuHeading)}</h2>
+            <h2 style={h2} className="d-h2 mb-5 max-md:-mt-[2px]">{uiText(`Título carta — ${restaurant}`, cfg.menuHeading)}</h2>
             <div className="flex flex-col" style={{ gap: 20 }}>
               {Object.entries(
                 items.filter(i => i.category === menuCats[0]).reduce<Record<string, Item[]>>((acc, item) => {
@@ -140,7 +140,7 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
 // Grupo de carta (Figma nov. 2026: lista abierta, sin desplegable; filas de 30px)
 function MenuGroupCard({ title, items }: { title: string; items: Item[] }) {
   return (
-    <div className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 md:pt-[11px] flex flex-col">
+    <div className={`d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 md:pt-[11px] flex flex-col ${items.length === 5 ? "max-md:pb-[5px]" : "max-md:pb-[3px]"}`}>
       <h3 className="d-label md:!leading-[31px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{title}</h3>
       {(
         <div className="flex flex-col">

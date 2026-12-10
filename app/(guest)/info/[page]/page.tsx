@@ -69,14 +69,33 @@ const TITLE_BLANK: Record<string, string[]> = {
 };
 const hasBlank = (page: string, b: { title: string | null }) =>
   (TITLE_BLANK[page] ?? []).some(k => (b.title ?? "").trim().startsWith(k));
+// Desfase vertical del título de cabecera en móvil: el Figma no lo ubica igual en todas las pantallas
+// (estándar: 1 línea en y164, 2 líneas en y131)
+const HERO_DY: Record<string, number> = {
+  "recomendaciones": -4, "guarda-ski": -4, "emergencias": -4, "piscinas": -4, "tiendas": -4, "espacios": -4, "articulos-spa": -4,
+  "servicios-incluidos": -5, "guarderia": -5, "check-in": -5, "antes-de-viajar": -13, "como-llegar": -13,
+  "que-empacar": -11, "uso-llaves": 5, "sala-yoga": 2,
+};
 // Aire extra bajo un bloque en móvil (el Figma deja una línea en blanco al final de esos textos)
 const EXTRA_PB: Record<string, Record<string, number>> = {
-  "check-in": { "Early Check-In": 20, "Al Llegar": 20, "Late Check-Out": 20 },
+  "check-in": { "Early Check-In": 20, "Al Llegar": 19, "Late Check-Out": 20 },
   "guarderia": { "Horarios": 21, "Reglamento": 22 },
+  "que-empacar": { "@intro": 20, "Temperaturas": 20, "Ropa": 20 },
+  // Políticas del Hotel: el Figma parte algunas líneas distinto (1–3 líneas más por bloque)
+  "reglamento": { "7. Prohibiciones": 21, "Condiciones": 63 },
 };
-const extraPb = (page: string, b: { title: string | null }) => {
-  const m = EXTRA_PB[page]; if (!m) return 0;
+// Margen bajo subtítulos (20px) que en el Figma no es el estándar de 4px
+const H3_MB: Record<string, Record<string, number>> = {
+  "reglamento": { "Condiciones": 9, "Actividades": 9, "Cierre": 9, "Traslado": 7, "Modificación": 5, "Programas": 5 },
+};
+const h3Mb = (page: string, b: { title: string | null }) => {
+  const m = H3_MB[page]; if (!m) return undefined;
   const k = Object.keys(m).find(k => (b.title ?? "").trim().startsWith(k));
+  return k ? m[k] : undefined;
+};
+const extraPb = (page: string, b: { title: string | null; block?: string | null }) => {
+  const m = EXTRA_PB[page]; if (!m) return 0;
+  const k = Object.keys(m).find(k => k.startsWith("@") ? b.block === k.slice(1) : (b.title ?? "").trim().startsWith(k));
   return k ? m[k] : 0;
 };
 const isLoose = (page: string, b: { title: string | null; content: string | null }) =>
@@ -123,8 +142,8 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
         <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
           {!loading && <HeroImage src={heroImg} alt={pageTitle} />}
           <div className="absolute inset-0 bg-black/40" />
-          <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
-            <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>{pageTitle}</h1>
+          <div className="hero-title absolute inset-0 flex items-center justify-center px-6" style={{ "--hero-dy": `${HERO_DY[page] ?? 0}px` } as React.CSSProperties}>
+            <h1 className={`text-white font-bold text-center drop-shadow-lg ${page === "venta-recepcion" ? "max-md:!max-w-[311px]" : ""}`} style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>{pageTitle}</h1>
           </div>
           <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
             <VolverButton />
@@ -215,8 +234,8 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
       >
         {!isEmergency && !loading && <HeroImage src={heroImg} alt={pageTitle} />}
         {!isEmergency && <div className="absolute inset-0 bg-black/40" />}
-        <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
-          <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>
+        <div className="hero-title absolute inset-0 flex items-center justify-center px-6" style={{ "--hero-dy": `${HERO_DY[page] ?? 0}px` } as React.CSSProperties}>
+          <h1 className={`text-white font-bold text-center drop-shadow-lg ${page === "venta-recepcion" ? "max-md:!max-w-[311px]" : ""}`} style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>
             {pageTitle || " "}
           </h1>
         </div>
@@ -310,7 +329,7 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
                 // Figma: tras el párrafo de introducción, el primer subtítulo queda a 45px (no 20)
                 className={extraPb(page, b) ? "max-md:pb-[var(--xpb)]" : b.block === "intro" && ((visibleBlocks[i + 1]?.block === "text" && visibleBlocks[i + 1]?.title) || visibleBlocks[i + 1]?.block === "price") ? "pb-[25px] md:pb-0" : b.block === "note" && visibleBlocks[i - 1]?.block === "price" ? "pt-[25px] md:pt-0" : undefined}
               >
-                <BlockView b={asSection && b.block !== "section" ? { ...b, block: "section" } : b} emergency={isEmergency} loose={isLoose(page, b)} titleBlank={hasBlank(page, b)} />
+                <BlockView page={page} b={asSection && b.block !== "section" ? { ...b, block: "section" } : b} emergency={isEmergency} loose={isLoose(page, b)} titleBlank={hasBlank(page, b)} h3Mb={h3Mb(page, b)} tight={page === "reglamento"} />
               </div>
             );
           }
@@ -323,7 +342,7 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
   );
 }
 
-function BlockView({ b, emergency, loose, titleBlank }: { b: Block; emergency: boolean; loose?: boolean; titleBlank?: boolean }) {
+function BlockView({ b, emergency, loose, titleBlank, h3Mb, tight, page = "" }: { b: Block; emergency: boolean; loose?: boolean; titleBlank?: boolean; h3Mb?: number; tight?: boolean; page?: string }) {
   const lines = (b.content ?? "").split("\n").filter(l => l.trim());
 
   // Navigation link (menu pages)
@@ -357,7 +376,7 @@ function BlockView({ b, emergency, loose, titleBlank }: { b: Block; emergency: b
 
   // Price table — card abierta (Figma nov. 2026)
   if (b.block === "price") {
-    return <PriceCard title={b.title} lines={lines} />;
+    return <PriceCard title={b.title} lines={lines} extra={page === "venta-recepcion" ? ({ 5: 2, 6: 3 } as Record<number, number>)[lines.length] ?? 0 : 0} />;
   }
 
   // Bulleted list
@@ -403,7 +422,7 @@ function BlockView({ b, emergency, loose, titleBlank }: { b: Block; emergency: b
 
   // Filete divisor (Figma: 2px #D7D2CB)
   if (b.block === "divider") {
-    return <div className="md:!my-[30px] md:!border-t md:!border-[#D9D9D9]" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: 26 }} />;
+    return <div className="md:!my-[30px] md:!border-t md:!border-[#D9D9D9]" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: page === "check-in" ? 24 : 26 }} />;
   }
 
   // Botón verde de enlace externo (Figma: "Botón verde 2" ancho completo, gradiente, texto Medium 20)
@@ -444,18 +463,18 @@ function BlockView({ b, emergency, loose, titleBlank }: { b: Block; emergency: b
   // Default: title + body
   return (
     <div>
-      {b.title && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className={`d-label leading-[26px] ${b.title.trim().endsWith(":") ? "mb-[14px]" : "mb-1"} md:leading-[1.15] md:mb-1.5`}>{b.title}</h3>}
-      <RichText text={b.content ?? ""} loose={loose} />
+      {b.title && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B", ...(h3Mb ? { ["--h3mb" as string]: `${h3Mb}px` } : {}) }} className={`d-label leading-[26px] ${h3Mb ? "max-md:mb-[var(--h3mb)]" : b.title.trim().endsWith(":") ? "mb-[14px]" : "mb-1"} md:leading-[1.15] md:mb-1.5`}>{b.title}</h3>}
+      <RichText text={b.content ?? ""} loose={loose} tight={tight} />
     </div>
   );
 }
 
 // Card de precios (Figma nov. 2026: card abierta r12 — título Poltawski Bold 20 a 8px,
 // filas de 30px con filete #D7D2CB, nombre 15 y precio dorado a la derecha)
-function PriceCard({ title, lines }: { title: string | null; lines: string[] }) {
+function PriceCard({ title, lines, extra = 0 }: { title: string | null; lines: string[]; extra?: number }) {
   const txt = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "30px" };
   return (
-    <div className={`d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] ${title ? "pt-2" : "pt-0"} pb-[3px] flex flex-col`}>
+    <div className={`d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] ${title ? "pt-2" : "pt-0"} pb-[3px] flex flex-col`} style={extra ? { paddingBottom: 3 + extra } : undefined}>
       {title && <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{title}</h3>}
       {lines.map((l, i) => {
         const [name, price] = l.split(/\s+—\s+/);

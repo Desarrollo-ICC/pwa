@@ -85,12 +85,12 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
       )}
 
       {/* Hero */}
-      <div className={`hero-h ${Object.keys(bySub).length > 1 && catItems.some(i => i.description) ? "hero-h-chips" : ""} relative overflow-hidden shadow-lg`} style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+      <div className={`hero-h ${Object.keys(bySub).length > 1 && catItems.some(i => i.description) ? "hero-h-chips" : restaurant === "arboleda" && categoria === "vinos" ? "hero-h-wide" : ""} relative overflow-hidden shadow-lg`} style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src={cfg.image} alt={categoryName} />
         <div className="absolute inset-0 bg-black/40" />
-        <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
+        <div className="hero-title absolute inset-0 flex items-center justify-center px-6" style={{ "--hero-dy": `${HERO_DY[`${restaurant}/${categoria}`] ?? 0}px` } as React.CSSProperties}>
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>
-            {categoryName || " "}
+            {HERO_TITLE[`${restaurant}/${categoria}`] ?? (categoryName || " ")}
           </h1>
         </div>
         <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
@@ -161,6 +161,10 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
 // Card de trago/plato (Figma nov. 2026: sin desplegable — bg #F3ECE4 r12, título Poltawski Bold 20,
 // descripción Cooper Hewitt 16, filete #D7D2CB y precio dorado 15 alineado a la derecha)
 // `tight`: la Carta de escritorio del Figma usa cards de 150 (3px menos) separadas por 50
+// Cabecera móvil según Figma: La Grieta titula "Licores" la carta de destilados; algunos títulos van 4px más arriba
+const HERO_TITLE: Record<string, string> = { "la-grieta/destilados-y-licores": "Licores" };
+const HERO_DY: Record<string, number> = { "la-grieta/destilados-y-licores": -4, "arboleda/otras-bebidas": -4, "arboleda/buffet": -4, "arboleda/carta": -4 };
+
 function DrinkCard({ item, tight }: { item: Item; tight?: boolean }) {
   return (
     <div className={`shadow-sm md:!pt-[9px] ${tight ? "md:!pb-[6px]" : ""}`} style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 7px" }}>

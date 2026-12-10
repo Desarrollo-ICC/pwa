@@ -39,7 +39,7 @@ export default function SkiRentalPage() {
       <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src="/images/fig-hero-ski-rental.jpg" alt="Ski Rental" />
         <div className="absolute inset-0 bg-black/40" />
-        <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
+        <div className="hero-title absolute inset-0 flex items-center justify-center px-6" style={{ "--hero-dy": "-4px" } as React.CSSProperties}>
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05 }}>{uiText("Título", "Ski Rental")}</h1>
         </div>
         <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">

@@ -17,7 +17,8 @@ function inline(text: string): React.ReactNode[] {
 }
 
 // `loose`: interlineado 24px (Figma: bloques con line-height 150%)
-export default function RichText({ text, className, loose }: { text: string; className?: string; loose?: boolean }) {
+// `tight`: viñetas con el texto a 18px (Figma: listas con interlineado auto, p. ej. Políticas del Hotel)
+export default function RichText({ text, className, loose, tight }: { text: string; className?: string; loose?: boolean; tight?: boolean }) {
   const lines = (text ?? "").split("\n");
   const out: React.ReactNode[] = [];
   let i = 0, key = 0;
@@ -26,18 +27,37 @@ export default function RichText({ text, className, loose }: { text: string; cla
     const line = lines[i];
 
     if (/^\s*-\s+/.test(line)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\s*-\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*-\s+/, ""));
+      // "- " viñeta; "  - " (con sangría) viñeta anidada
+      const items: { text: string; nested: boolean }[] = [];
+      while (i < lines.length && /^\s*-\s+/.test(lines[i])) {
+        items.push({ text: lines[i].replace(/^\s*-\s+/, ""), nested: /^\s{2,}-/.test(lines[i]) });
+        i++;
+      }
+      const base = tight ? "max-md:ml-[4px] md:ml-[10px]" : "ml-[10px]";
       out.push(
         <ul key={key++} className="flex flex-col md:gap-1.5 md:my-1.5">
           {items.map((it, j) => (
-            <li key={j} className="flex items-start gap-2.5">
-              <span className={`w-1 h-1 bg-[#54432B] shrink-0 ${loose ? "mt-[10px]" : "mt-[8px]"} md:mt-[10px] ml-[10px]`} />
-              <span>{inline(it)}</span>
+            <li key={j} className={`flex items-start gap-2.5 ${it.nested ? "pl-[24px]" : ""}`}>
+              <span className={`w-1 h-1 bg-[#54432B] shrink-0 ${loose ? "mt-[10px]" : "mt-[8px]"} md:mt-[10px] ${base}`} />
+              <span>{inline(it.text)}</span>
             </li>
           ))}
         </ul>
       );
+      continue;
+    }
+
+    // Numeral explícito tal como lo muestra el Figma: "#1. …" (nivel 1), "##a. …" (nivel 2), "###i. …" (nivel 3)
+    const marked = line.match(/^(#{1,3})(\S+)\s+(.*)$/);
+    if (marked) {
+      const level = marked[1].length;
+      out.push(
+        <p key={key++} className="flex" style={{ paddingLeft: level === 1 ? 0 : level === 2 ? 24 : 36 }}>
+          <span className="shrink-0" style={level === 3 ? { width: 24, textAlign: "right", marginRight: 6 } : { width: level === 1 ? 18 : 17 }}>{marked[2]}</span>
+          <span>{inline(marked[3])}</span>
+        </p>
+      );
+      i++;
       continue;
     }
 

@@ -28,7 +28,7 @@ export default function GimnasioPage() {
         <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
           <HeroImage src={heroImg} alt="Gimnasio" />
           <div className="absolute inset-0 bg-black/40" />
-          <div className="hero-title absolute inset-0 flex items-center justify-center">
+          <div className="hero-title absolute inset-0 flex items-center justify-center" style={{ "--hero-dy": "-4px" } as React.CSSProperties}>
             <h1 className="font-playfair text-white font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1 }}>{uiText("Título", "Gimnasio")}</h1>
           </div>
           <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
@@ -58,7 +58,7 @@ export default function GimnasioPage() {
           {uiText("Reglamento — puntos", "") && (
             <>
               <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 30, marginBottom: 28 }} />
-              <h2 className="d-h2 max-md:mb-1" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Título reglamento", "Reglamento de Higiene y Seguridad")}</h2>
+              <h2 className="d-h2 max-md:mb-[26px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Título reglamento", "Reglamento de Higiene y Seguridad")}</h2>
               <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" }}>{uiText("Reglamento — intro", "")}</p>
               <ul className="flex flex-col gap-4" style={{ listStyle: "disc", paddingLeft: 24 }}>
                 {uiText("Reglamento — puntos", "").split("\n").filter(Boolean).map((t, i) => (

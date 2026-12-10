@@ -7,6 +7,8 @@ import { useLanguage, type Locale } from "@/components/LanguageProvider";
 
 interface HeaderProps {
   transparent?: boolean;
+  /** Inicio de sesión (Figma): solo logo e idioma, sin navegación */
+  minimal?: boolean;
 }
 
 // Orden y namings según Figma (feedback DSÑ 06-08)
@@ -75,7 +77,7 @@ function LangSelector() {
   );
 }
 
-export default function Header({ transparent = false }: HeaderProps) {
+export default function Header({ transparent = false, minimal = false }: HeaderProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -92,12 +94,12 @@ export default function Header({ transparent = false }: HeaderProps) {
       >
         {/* ── Mobile header (hidden on md+) ── */}
         <div className="flex min-[1200px]:hidden items-center justify-between w-full" style={{ height: 85, paddingLeft: 30, paddingRight: 30 }}>
-          <Link href="/home">
+          <Link href={minimal ? "/" : "/home"}>
             <Image src="/images/logo-hotel-termas.svg" alt="Hotel Termas de Chillán" width={160} height={40} className="h-12 w-auto object-contain" />
           </Link>
           <div className="flex items-center gap-3">
             <LangSelector />
-            <button onClick={() => setMenuOpen(o => !o)} className="text-white p-1" aria-label="Abrir menú">
+            <button onClick={() => setMenuOpen(o => !o)} className={`text-white p-1 ${minimal ? "hidden" : ""}`} aria-label="Abrir menú">
               {/* Pictograma entregado: menu-hamburguesa.svg (tres líneas finas) */}
               <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M0,11.5H24v1H0v-1ZM0,4v1H24v-1H0ZM0,20H24v-1H0v1Z" /></svg>
             </button>
@@ -107,10 +109,10 @@ export default function Header({ transparent = false }: HeaderProps) {
         {/* ── Desktop header (Figma "Header" 1920×85: logo x151 134×50, nav centrado
              Poltawski Bold 16 con 50 px entre ítems, idioma en pastilla #215732 88×45 r12) ── */}
         <div className="hidden min-[1200px]:flex items-center justify-between relative w-full" style={{ height: 85, paddingLeft: "clamp(24px, 7.86vw, 151px)", paddingRight: "clamp(24px, 7.81vw, 150px)" }}>
-          <Link href="/home" className="shrink-0">
+          <Link href={minimal ? "/" : "/home"} className="shrink-0">
             <Image src="/images/logo-hotel-termas.svg" alt="Hotel Termas de Chillán" width={134} height={50} className="object-contain" style={{ width: 134, height: 50 }} />
           </Link>
-          <nav className="absolute left-1/2 -translate-x-1/2 flex items-center w-max" style={{ gap: "clamp(16px, calc(4.3vw - 33px), 50px)" }}>
+          <nav className={`absolute left-1/2 -translate-x-1/2 items-center w-max ${minimal ? "hidden" : "flex"}`} style={{ gap: "clamp(16px, calc(4.3vw - 33px), 50px)" }}>
             {NAV_ITEMS.map(item => {
               const label = t(item.labelKey);
               // Figma: los nombres largos van en dos líneas (Comer y / Beber, Experiencias y / Actividades, Información / General)

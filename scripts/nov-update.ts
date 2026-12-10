@@ -67,7 +67,7 @@ async function main() {
     { block: 'text', title: 'En avión desde Santiago', content: '1. Avión a Concepción, 50 minutos.\n2. Transfer Concepción al Hotel, 2 horas y 30 minutos.', order: 2 },
     { block: 'text', title: 'En Auto desde Santiago', content: '1. Auto vía Ruta 5 Sur hasta Chillán, 4 horas (400 km).\n2. Vía ruta N° 55 en km 80, 1 hora 15 minutos.', order: 3 },
     { block: 'text', title: 'En Tren desde Santiago', content: '1. De Estación Central a Estación Chillán, 5 horas.\n2. Transfer al Hotel, 1 hora.', order: 4 },
-    { block: 'text', title: 'Seguridad en la Ruta:', content: 'Por las condiciones de la montaña, es obligatorio el uso de cadenas en tu vehículo para garantizar un trayecto seguro hacia el hotel.', order: 5 },
+    { block: 'text', active: false, title: 'Seguridad en la Ruta:', content: 'Por las condiciones de la montaña, es obligatorio el uso de cadenas en tu vehículo para garantizar un trayecto seguro hacia el hotel.', order: 5 },
     // Obs. 9: botón "Plan de Invierno" — queda inactivo hasta definir el link/imagen
     { block: 'section', title: 'Plan de Invierno', content: 'Descarga y revisa la planificación de la SEREMI para tener un trayecto seguro hasta el hotel.', order: 6 },
     { block: 'button', title: 'Plan de Invierno', content: '', order: 7, active: false },
@@ -108,7 +108,7 @@ async function main() {
   await renameLink('informacion-general', 'Reglamento & Políticas del Hotel', 'Políticas del Hotel');
   await orderLink('informacion-general', '/info/reglamento', 1);
   await orderLink('informacion-general', '/info/politicas-reserva', 2);
-  await setTitle('reglamento', 'Políticas del Hotel');
+  await setTitle('reglamento', 'Reglamentos & Políticas del Hotel'); // cabecera como en el Figma (el acceso del menú sigue siendo "Políticas del Hotel")
 
   // ── Tiendas (obs. 49, 50) ──
   await renameLink('tiendas', 'Venta en Recepción', 'Kiosko Recepción');
@@ -126,7 +126,8 @@ async function main() {
   // ── Textos eliminados (obs. 37, 42) y nuevo texto de Experiencias (obs. 34) ──
   await db.update(T).set({ content: '' }).where(and(eq(T.page, 'ui-ski-rental'), eq(T.title, 'Advertencia')));
   await db.update(T).set({ content: '' }).where(and(eq(T.page, 'ui-centro-ski'), eq(T.title, 'Nota mesón')));
-  await upsert({ page: 'ui-actividades', pageTitle: 'Actividades (textos de la pantalla)', block: 'text', title: 'Intro general', content: 'Acércate al mesón de Experiencias para conocer las actividades disponibles e inscribirte.', order: 2 });
+  // (dic. 2026) El Figma final no lleva este texto: el bloque existe pero vacío; no se vuelve a escribir.
+  await upsertNew({ page: 'ui-actividades', pageTitle: 'Actividades (textos de la pantalla)', block: 'text', title: 'Intro general', content: '', order: 2 });
 
   // ══ Restaurantes (obs. 15–27) ══
   const R = 'Restaurantes (textos)';

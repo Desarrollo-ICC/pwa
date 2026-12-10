@@ -11,6 +11,12 @@ interface Schedule { venue: string; hours: string; }
 
 const CATEGORY_ORDER = ["Masajes y Terapias", "Masajes y terapias", "Rituales de Renovación", "Rituales de Renovación Corporal", "Faciales y Jacuzzi", "Tratamientos Faciales y Jacuzzi", "Peluquería y Manicure", "Circuitos de Agua"];
 
+// Título largo de la sección cuando la pestaña usa el nombre corto (Figma)
+const SECTION_TITLE: Record<string, string> = {
+  "Rituales de Renovación": "Rituales de Renovación Corporal",
+  "Faciales y Jacuzzi": "Tratamientos Faciales\ny Jacuzzi",
+};
+
 export default function SpaTratamientosPage() {
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState("");
@@ -18,8 +24,6 @@ export default function SpaTratamientosPage() {
   const uiText = useUiTexts("ui-tratamientos");
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [heroImg, setHeroImg] = useState<string | null>(null);
-  const [reglamento, setReglamento] = useState("");
-  const [reglamentoOpen, setReglamentoOpen] = useState(false);
 
   const categories = Array.from(new Set(services.map(s => s.category)))
     .sort((a, b) => {
@@ -34,7 +38,6 @@ export default function SpaTratamientosPage() {
 
   useEffect(() => {
     fetch("/api/spa/services").then(r => r.json()).then(d => setServices(d.services ?? []));
-    fetch("/api/spa/reglamento").then(r => r.json()).then(d => setReglamento(d.reglamento ?? ""));
     fetch("/api/spa/schedules").then(r => r.json()).then(d => setSchedules(d.schedules ?? []));
     fetch("/api/familia").then(r => r.json()).then(d => {
       const hero = (d.programs ?? []).find((p: { type: string; image: string | null }) => p.type === "hero_spa");
@@ -42,7 +45,6 @@ export default function SpaTratamientosPage() {
     }).catch(() => setHeroImg("/images/spa.jpg"));
   }, []);
 
-  const filtered = services.filter(s => s.category === activeCategory);
 
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
@@ -53,7 +55,7 @@ export default function SpaTratamientosPage() {
           {categories.map(cat => (
             <button
               key={cat}
-              onClick={() => setActiveCategory(cat)}
+              onClick={() => { setActiveCategory(cat); document.getElementById(`cat-${categories.indexOf(cat)}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
               className={`shrink-0 subtab w-[105px] h-[43px] md:w-auto rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${activeCategory === cat ? "subtab-on font-medium" : "font-normal"}`}
               style={{ background: activeCategory === cat ? "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" : undefined }}
             >
@@ -75,39 +77,22 @@ export default function SpaTratamientosPage() {
         </div>
       </div>
 
-      {/* Contenido */}
-      <div className="px-[30px] pb-24 md:pb-12 flex flex-col md:max-w-[860px] md:mx-auto" style={{ paddingTop: 45, gap: 20 }}>
-        {/* Título sección */}
-        <h2 className="d-h2 text-center" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{activeCategory}</h2>
-
-        {/* Servicios */}
-        {filtered.length > 0 ? filtered.map(service => (
-          <TreatmentCard key={service.id} service={service} />
-        )) : (
-          <p className="text-[#9B9280] text-center py-8 text-[14px]">Cargando servicios...</p>
-        )}
-
-        {/* Reglamento */}
-        {reglamento && (
-          <div className="mt-4 bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] overflow-hidden">
-            <button
-              onClick={() => setReglamentoOpen(o => !o)}
-              className="w-full flex items-center justify-between px-4 py-3 text-left"
-            >
-              <span className="font-playfair font-bold text-[#3D2B1F] text-[18px]">{uiText("Título reglamento", "Reglamento de Seguridad e Higiene")}</span>
-              <i className={`fi-rs-angle-${reglamentoOpen ? "up" : "down"} text-[#3D2B1F]`} style={{ fontSize: 14 }} />
-            </button>
-            {reglamentoOpen && (
-              <div className="px-4 pb-4 border-t border-[#EDE6D8]">
-                {reglamento.split("\n").map((line, i) => (
-                  line.trim() ? (
-                    <p key={i} className="text-[#3D2B1F] text-[13px] leading-relaxed mt-2">{line}</p>
-                  ) : <div key={i} className="mt-1" />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+      {/* Contenido — Figma: todas las categorías en una sola página, separadas por filete; la barra superior salta a cada una */}
+      <div className="px-[30px] pb-24 md:pb-12 flex flex-col md:max-w-[860px] md:mx-auto" style={{ paddingTop: 45 }}>
+        {categories.length === 0 && <p className="text-[#9B9280] text-center py-8 text-[14px]">Cargando servicios...</p>}
+        {categories.map((cat, idx) => (
+          <section
+            key={cat}
+            id={`cat-${idx}`}
+            className={`flex flex-col gap-5 ${idx > 0 ? "mt-[46px] pt-[44px] md:mt-[50px] md:pt-[50px] md:!border-t md:!border-[#D9D9D9]" : ""}`}
+            style={idx > 0 ? { borderTop: "2px solid #D7D2CB", scrollMarginTop: 150 } : { scrollMarginTop: 150 }}
+          >
+            <h2 className="d-h2 text-center whitespace-pre-line" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{SECTION_TITLE[cat] ?? cat}</h2>
+            {services.filter(s => s.category === cat).map(service => (
+              <TreatmentCard key={service.id} service={service} />
+            ))}
+          </section>
+        ))}
       </div>
 
       <BottomNav />
@@ -129,18 +114,21 @@ function TreatmentCard({ service }: { service: SpaService }) {
   }));
   const txt = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px" };
   return (
-    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 2px" }}>
+    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 3px" }}>
       <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>
         {service.name}
       </h3>
       {service.description && (
-        <p className="d-body mt-[5px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 63 }}>
-          {service.description}
+        <p className="d-body mt-[5px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 42 }}>
+          {service.description.trim()}
+          {/\n\s*$/.test(service.description) && <><br />&nbsp;</>}
+          {/* Figma: la descripción reserva siempre una línea en blanco antes del filete */}
+          <br />&nbsp;
         </p>
       )}
       <div>
         {rows.map((r, i) => (
-          <div key={i} className="flex items-center justify-between gap-3" style={{ borderTop: "1px solid #D7D2CB", padding: "6px 0 5px" }}>
+          <div key={i} className="flex items-center justify-between gap-3" style={{ borderTop: "1px solid #D7D2CB", padding: "7px 0 4px" }}>
             <span className="flex items-center gap-[6px]">
               {r.duration && <i className="fi-rs-clock-three" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />}
               <span style={{ ...txt, color: "#54432B" }}>{r.duration}</span>

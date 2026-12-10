@@ -173,20 +173,24 @@ function SectionBody({ secKey, label, rows, openLav, setOpenLav }: {
     <>
       <SectionTitle blank={BLANK_AFTER_TITLE.has(secKey)}>{label}</SectionTitle>
       {intro && (
-        <div className={rest.length > 0 ? "mb-5 md:mb-[30px] md:[&_.d-body]:!text-[16px] md:[&_.d-body]:!leading-[21px]" : ""}><RichText text={intro.content} /></div>
+        <div className={rest.length > 0 ? `${secKey === "almohadas" ? "mb-[66px]" : "mb-5"} md:mb-[30px] md:[&_.d-body]:!text-[16px] md:[&_.d-body]:!leading-[21px]` : secKey === "redes" ? "max-md:pb-[21px]" : ""}><RichText text={intro.content} /></div>
       )}
       <div className="flex flex-col gap-5 md:gap-[30px]">
-        {rest.map(item => (
-          <div key={item.id}>
-            {/* "Nota" = párrafo de cierre sin título (Figma) */}
-            {item.title && item.title.trim() !== "Nota" && (
-              <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-1 md:!leading-[41px] md:!mb-0">
+        {rest.map(item => {
+          // Sin encabezado (Figma): la "Nota" de cierre y los párrafos sueltos cuyo texto empieza con su propio título
+          const isNote = (item.title ?? "").trim() === "Nota";
+          const bare = !isNote && !!item.title && (item.content ?? "").trim().startsWith(item.title.trim());
+          return (
+          <div key={item.id} className={isNote ? "max-md:mt-[18px]" : bare ? "max-md:my-[25px]" : ""}>
+            {item.title && !isNote && !bare && (
+              <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className={`d-label ${(item.title ?? "").startsWith("Fibra") ? "mb-0" : "mb-1"} md:!leading-[41px] md:!mb-0`}>
                 {item.title}
               </h3>
             )}
             <RichText text={item.content} loose={LOOSE_TITLES.some(t => (item.title ?? "").trim().startsWith(t))} />
           </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
