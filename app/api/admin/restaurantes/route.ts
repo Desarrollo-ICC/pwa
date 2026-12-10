@@ -35,6 +35,16 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ item });
 }
 
+// Habilitar / deshabilitar sin tocar el resto del contenido
+export async function PUT(req: NextRequest) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const body = await req.json();
+  const [row] = await db.update(restaurantItems).set({ active: !!body.active }).where(eq(restaurantItems.id, body.id)).returning();
+  await logAction({ type: "admin", action: "toggle_active", module: "restaurantes", actorName: session.user?.name, actorEmail: session.user?.email, details: `${body.active ? "Habilitó" : "Deshabilitó"} ítem: ${row?.name ?? body.id}` });
+  return NextResponse.json({ row });
+}
+
 export async function DELETE(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

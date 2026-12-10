@@ -3,10 +3,13 @@
     "home": "Home",
     "room": "My Room",
     "restaurants": "Food & Drinks",
-    "activities": "Experiences",
-    "wellness": "Wellness & Spa",
+    "activities": "Experiences & Activities",
+    "wellness": "Wellness",
     "family": "Family & Kids",
-    "emergency": "Emergency Contact"
+    "emergency": "Emergency",
+    "stay": "My Stay",
+    "ski": "Ski",
+    "info": "General Information"
   },
   "common": {
     "back": "Back",
@@ -37,7 +40,7 @@
     "title": "Food & Drinks",
     "menu": "Menu",
     "schedules": "Hours",
-    "arboleda": "La Arboleda",
+    "arboleda": "Arboleda",
     "lagrieta": "La Grieta",
     "muffin": "Muffin Café"
   },
@@ -47,7 +50,7 @@
     "disclaimer": "Activities are subject to availability and weather conditions."
   },
   "wellness": {
-    "title": "Wellness & Spa",
+    "title": "Wellness",
     "spa": "Spa Alunco",
     "gym": "Gym",
     "fitness": "Fitness & Classes",

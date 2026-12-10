@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 
 
@@ -12,22 +11,24 @@ interface Activity { id: number; season: string; category: string; name: string;
 interface Weather { temp: number; feelsLike: number; humidity: number; windSpeed: number; code: number; }
 interface Event { id: number; day: string; month: string; time: string; title: string; description: string | null; location: string | null; }
 
-const quickLinks = [
-  { href: "/habitacion",   label: "Mi Habitación",              iconClass: "fi-ts-bed-alt" },
-  { href: "/restaurantes", label: "Comer y Beber",              iconClass: "fi-ts-utensils" },
-  { href: "/wellness",     label: "Wellness & Spa",             iconClass: "fi-ts-hot-tub" },
-  { href: "/actividades",  label: "Experiencias y Actividades", iconClass: "fi-ts-mountain" },
-  { href: "/familia",      label: "Familia y Niños",            iconClass: "fi-ts-family" },
+// Accesos rápidos — orden y etiquetas del Figma (PWA- Home)
+const DEFAULT_QUICK_LINKS = [
+  { href: "/info/mi-estadia",          label: "Mi Estadía",                 iconClass: "fi-ts-bed-alt" },
+  { href: "/restaurantes",             label: "Comer y Beber",              iconClass: "fi-ts-utensils" },
+  { href: "/wellness",                 label: "Bienestar",                  iconClass: "fi-ts-hot-tub" },
+  { href: "/actividades",              label: "Experiencias y Actividades", iconClass: "fi-ts-mountain" },
+  { href: "/info/ski",                 label: "Ski",                        iconClass: "fi-ts-skiing" },
+  { href: "/info/informacion-general", label: "Información General",        iconClass: "fi-ts-info" },
 ];
 
 function weatherIcon(code: number): string {
-  if (code === 0) return "☀️";
-  if (code <= 3) return "⛅";
-  if (code <= 48) return "🌫️";
-  if (code <= 67) return "🌧️";
-  if (code <= 77) return "❄️";
-  if (code <= 86) return "🌦️";
-  return "⛈️";
+  if (code === 0) return "fi-ts-sun";
+  if (code <= 3) return "fi-ts-cloud-sun";
+  if (code <= 48) return "fi-ts-clouds";
+  if (code <= 67) return "fi-ts-cloud-drizzle";
+  if (code <= 77) return "fi-ts-cloud-snow";
+  if (code <= 86) return "fi-ts-cloud-drizzle";
+  return "fi-ts-clouds";
 }
 
 function getCurrentSeason(): "verano" | "invierno" {
@@ -51,7 +52,7 @@ function ActivityCard({ a }: { a: Activity }) {
   const schedule = extractField(a.description, "Horario") ?? extractField(a.description, "Duración");
 
   return (
-    <div className="shrink-0 w-[335px] h-[470px] bg-[#F3EDE4] rounded-3xl overflow-hidden shadow-sm snap-center flex flex-col border border-[#E0D8CC]">
+    <div className="shrink-0 w-[335px] h-[470px] bg-[#F3ECE4] rounded-3xl overflow-hidden shadow-sm snap-center flex flex-col border border-[#E0D8CC]">
       <div className="w-full h-[252px] relative overflow-hidden bg-[#1B4332] shrink-0">
         {a.image ? (
           <Image src={a.image} alt={a.name} fill className="object-cover" />
@@ -81,7 +82,7 @@ function ActivityCard({ a }: { a: Activity }) {
             </div>
           )}
           <div className="flex items-center gap-1.5 text-[#9B9280]">
-            <i className="fi-rs-info shrink-0" style={{ fontSize: 12 }} />
+            <i className="fi-ts-info shrink-0" style={{ fontSize: 12 }} />
             <span className="text-[12px]">Para más información, acércate al mesón</span>
           </div>
         </div>
@@ -145,6 +146,9 @@ export default function HomePage() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
   const [weather, setWeather] = useState<Weather | null>(null);
+  // Accesos rápidos y textos de emergencia editables desde el admin (ui-home)
+  const [quickLinks, setQuickLinks] = useState(DEFAULT_QUICK_LINKS);
+  const [ui, setUi] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const stored = localStorage.getItem("htch_guest");
@@ -152,6 +156,21 @@ export default function HomePage() {
     const { name } = JSON.parse(stored);
     setGuestName(name.split(" ")[0]);
     setReady(true);
+
+    fetch("/api/info-pages?page=ui-home")
+      .then((r) => r.json())
+      .then((d) => {
+        const rows = d.blocks ?? [];
+        const ls = rows.filter((b: { block: string }) => b.block === "link");
+        if (ls.length) setQuickLinks(ls.map((b: { title: string; content: string }) => ({
+          href: b.content, label: b.title,
+          iconClass: DEFAULT_QUICK_LINKS.find(q => q.href === b.content)?.iconClass ?? "fi-ts-info",
+        })));
+        const m: Record<string, string> = {};
+        for (const b of rows) if (b.title) m[b.title] = b.content ?? "";
+        setUi(m);
+      })
+      .catch(() => {});
 
     fetch("/api/alerts")
       .then((r) => r.json())
@@ -192,149 +211,120 @@ export default function HomePage() {
 
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
-      <Header />
 
       {/* Hero */}
-      <div className="relative h-[378px] md:h-[480px] overflow-hidden rounded-b-[40px]">
-        <img src="/images/home-hero.jpg" alt="Hotel Termas" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute inset-0 flex items-center justify-center pt-14">
-          <h1 className="font-playfair text-white text-[32px] md:text-[48px] font-bold drop-shadow-lg leading-tight text-center">
-            {getWelcome(guestName)},<br />{guestName}
+      <div className="hero-h relative overflow-hidden rounded-b-[40px]">
+        <img src="/images/fig-home-hero.jpg" alt="Hotel Termas" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-black/40 md:hidden" />
+        <div className="absolute inset-0 hidden md:block" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%)" }} />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <h1 className="font-playfair text-white text-[40px] font-bold drop-shadow-lg text-center" style={{ lineHeight: "44px" }}>
+            {getWelcome(guestName)},<br className="md:hidden" /> {guestName}
           </h1>
         </div>
       </div>
 
       {/* Content */}
-      <div className="mt-6 pb-24 md:pb-12">
-        <div className="px-4 md:max-w-5xl md:mx-auto">
-          <p className="font-playfair text-[#3D2B1F] text-[32px] md:text-[36px] font-bold text-center mb-5">
-            ¿En qué podemos<br />ayudarte hoy?
+      <div className="mt-[45px] md:mt-[72px] pb-24 md:pb-12">
+        <div className="px-[30px] md:px-0 md:max-w-[800px] md:mx-auto">
+          <p className="font-playfair text-[#3D2B1F] md:text-[#54432B] text-[32px] leading-[42px] md:text-[44px] md:leading-[57px] font-bold text-center mb-10 md:mb-[49px] -mx-[2px] md:mx-0">
+            {(ui["Título bienvenida"] ?? "Encuentra toda la información\nque necesites aquí").split("\n").map((l, i, arr) => (<span key={i}>{l}{i < arr.length - 1 && <br />}</span>))}
           </p>
 
           {/* Quick links grid — 5 items, 3+2 on mobile, all in one row on desktop */}
-          <div className="flex flex-wrap justify-center gap-3 mb-5">
+          {/* Grilla 3×2 alineada al ancho del contenedor (Figma: mismo ancho que la card de alertas, gap 20) */}
+          <div className="grid grid-cols-3 md:flex md:flex-wrap md:justify-center md:max-w-[660px] md:mx-auto gap-x-5 gap-y-[15px] md:gap-5 mb-5 md:mb-0">
             {quickLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                <div className="rounded-2xl flex flex-col items-center gap-2 active:scale-95 transition-transform justify-center" style={{ width: 114, height: 114, background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" }}>
-                  <i className={`${link.iconClass} text-white`} style={{ fontSize: 38 }} />
-                  <span className="text-white text-center px-1" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 700, fontSize: 14, lineHeight: 1 }}>{link.label}</span>
+              <Link key={link.href} href={link.href} className="block md:w-[145px]">
+                <div className="rounded-2xl md:rounded-[12px] flex flex-col items-center gap-2 md:gap-[10px] active:scale-95 transition-transform justify-center w-full aspect-square" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
+                  <i className={`${link.iconClass} text-white text-[38px] md:text-[48px]`} style={{ lineHeight: 1 }} />
+                  <span className="text-white text-center px-1 text-[14px] md:text-[20px] md:max-w-[125px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, lineHeight: 1.15, color: "#FFFBF3" }}>{link.label}</span>
                 </div>
               </Link>
             ))}
           </div>
 
+          {/* Filete bajo los accesos (Figma: Vector 10) */}
+          <div className="md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />
+          <div className="hidden md:block" style={{ borderTop: "1px solid #D9D9D9", marginTop: 73, marginBottom: 72 }} />
+
           {/* Alertas — mobile: below quick links, desktop: moved to clima row */}
           <div className="md:hidden">
-            {alerts.length > 0 ? (
-              <div className="flex flex-col gap-2">
-                {alerts.map((alert) => (
-                  <div key={alert.id} className="bg-[#D4722A] rounded-2xl px-4 py-3 flex items-center gap-3">
-                    <i className="fi-ts-bell text-white" style={{ fontSize: 18 }} />
-                    <div className="flex-1">
-                      <p className="text-white" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: 1 }}>{alert.title}</p>
-                      <p className="text-white/80 text-[12px]">{alert.message}</p>
-                    </div>
-                    <i className="fi-rs-angle-right text-white" style={{ fontSize: 16 }} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="bg-[#EDE6D8] rounded-2xl px-4 py-3 flex items-center gap-3">
-                <i className="fi-ts-bell" style={{ fontSize: 18, color: "#7B6354" }} />
-                <p className="text-[#7B6354] text-[13px] font-medium">Sin alertas activas hoy</p>
-              </div>
-            )}
+            <AlertsCard alerts={alerts} ui={ui} />
           </div>
         </div>
 
         {/* Clima + Alertas side by side on desktop */}
-        <div className="mt-5 px-4 md:max-w-5xl md:mx-auto md:flex md:gap-4 md:items-stretch">
+        <div className="px-[30px] md:px-0 md:max-w-[800px] md:mx-auto md:flex md:gap-5 md:items-stretch mt-[45px] md:mt-0">
           {/* Alertas desktop — izquierda */}
-          <div className="hidden md:flex flex-col gap-2 md:flex-1">
-            {alerts.length > 0 ? (
-              <div className="rounded-2xl px-5 py-4 flex flex-col gap-3 h-full" style={{ background: "linear-gradient(135deg, #C96A46 0%, #DB7C59 100%)" }}>
-                <div className="flex items-center gap-2 mb-1">
-                  <i className="fi-ts-bell text-white" style={{ fontSize: 16 }} />
-                  <p className="text-white/80 text-[11px] font-semibold uppercase tracking-wide">Alertas</p>
-                </div>
-                {alerts.map((alert) => (
-                  <div key={alert.id} className="flex items-start gap-3 border-t border-white/20 pt-3 first:border-0 first:pt-0">
-                    <div className="flex-1">
-                      <p className="text-white font-bold text-[16px] leading-snug">{alert.title}</p>
-                      <p className="text-white/80 text-[12px] mt-0.5">{alert.message}</p>
-                    </div>
-                    <i className="fi-rs-angle-right text-white/60 shrink-0 mt-1" style={{ fontSize: 13 }} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-2xl px-5 py-4 flex flex-col justify-center h-full" style={{ background: "linear-gradient(135deg, #E8DDD0 0%, #EDE6D8 100%)" }}>
-                <div className="flex items-center gap-2 mb-2">
-                  <i className="fi-ts-bell" style={{ fontSize: 16, color: "#7B6354" }} />
-                  <p className="text-[#7B6354] text-[11px] font-semibold uppercase tracking-wide">Alertas</p>
-                </div>
-                <p className="text-[#7B6354] text-[13px] font-medium">Sin alertas activas hoy</p>
-              </div>
-            )}
+          <div className="hidden md:block md:flex-1">
+            <AlertsCard alerts={alerts} ui={ui} />
           </div>
 
           {/* Clima — derecha */}
           {weather && (
-            <div className="rounded-2xl px-4 py-4 md:flex-1" style={{ background: "linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%)" }}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-white/70 text-[11px] mb-0.5">Clima en Chillán</p>
-                  <p className="text-white leading-none" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 48, lineHeight: 1 }}>{weather.temp}<span style={{ fontSize: 24, fontWeight: 400 }}>°C</span></p>
-                </div>
-                <span className="text-[40px]">{weatherIcon(weather.code)}</span>
+            /* Figma mobile "Clima": 381×124 r24, etiqueta 14 #86BA86, temperatura Poltawski 48, ícono en caja 59 r12 */
+            <div className="md:hidden relative rounded-[24px]" style={{ height: 124, background: "linear-gradient(119deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)", fontFamily: "'Cooper Hewitt', sans-serif" }}>
+              <p className="absolute" style={{ left: 18, top: 15, fontSize: 14, lineHeight: "15px", color: "#86BA86" }}>{ui["Título clima"] ?? "Clima en Chillán"}</p>
+              <p className="absolute text-[#FFFBF3]" style={{ left: 19, top: 28, fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 48, lineHeight: "60px" }}>
+                {weather.temp}<span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 400, fontSize: 24 }}>°c</span>
+              </p>
+              <span className="absolute flex items-center justify-center rounded-[12px]" style={{ right: 16, top: 15, width: 59, height: 59, background: "linear-gradient(180deg, #47835A 0%, #86BA86 100%)" }}>
+                <i className={`${weatherIcon(weather.code)} text-[#FFFBF3]`} style={{ fontSize: 40, lineHeight: 1 }} />
+              </span>
+              <div className="absolute flex justify-between" style={{ left: 16, right: 13, top: 94, fontSize: 14, lineHeight: "15px", color: "#86BA86" }}>
+                <span>Sensación: {weather.feelsLike}°C</span>
+                <span>Humedad: {weather.humidity}%</span>
+                <span>Viento: {weather.windSpeed} km/h</span>
               </div>
-              <div className="flex gap-4 mt-3 text-white/80 text-[11px]">
-                <span>Sensación: <span className="font-semibold text-white">{weather.feelsLike}°C</span></span>
-                <span>Humedad: <span className="font-semibold text-white">{weather.humidity}%</span></span>
-                <span>Viento: <span className="font-semibold text-white">{weather.windSpeed} km/h</span></span>
+            </div>
+          )}
+          {weather && (
+            <div className="hidden md:block relative rounded-[12px] md:flex-1" style={{ height: 112, background: "linear-gradient(119deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)", fontFamily: "'Cooper Hewitt', sans-serif" }}>
+              <p className="absolute" style={{ left: 17, top: 11, fontWeight: 500, fontSize: 16, lineHeight: "16px", color: "#86BA86" }}>{ui["Título clima"] ?? "Clima en Chillán"}</p>
+              <p className="absolute text-[#FFFBF3]" style={{ left: 17, top: 24, fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 44, lineHeight: "52px" }}>
+                {weather.temp}<span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20 }}>°c</span>
+              </p>
+              <span className="absolute flex items-center justify-center rounded-[12px]" style={{ right: 13, top: 18, width: 46, height: 46, background: "linear-gradient(180deg, #47835A 0%, #86BA86 100%)" }}>
+                <i className={`${weatherIcon(weather.code)} text-[#FFFBF3]`} style={{ fontSize: 30, lineHeight: 1 }} />
+              </span>
+              <span className="absolute" style={{ left: 17, right: 13, top: 75, height: 1, background: "#86BA86" }} />
+              <div className="absolute flex justify-between" style={{ left: 17, right: 13, top: 83, fontSize: 15, lineHeight: "16px", color: "#86BA86" }}>
+                <span>Sensación: {weather.feelsLike}°C</span>
+                <span>Humedad: {weather.humidity}%</span>
+                <span>Viento: {weather.windSpeed} km/h</span>
               </div>
             </div>
           )}
         </div>
 
-        {/* Experiencias de esta Temporada */}
-        {seasonActivities.length > 0 && (
-          <div className="mt-7">
-            <p className="font-playfair text-[#3D2B1F] text-[32px] font-bold text-center mb-4 px-7 leading-none">
-              Experiencias de<br />esta Temporada
-            </p>
-            {/* Slider wrapper */}
-            <SliderWithArrows>
-              {seasonActivities.map((a) => <ActivityCard key={a.id} a={a} />)}
-            </SliderWithArrows>
-          </div>
-        )}
-
+        <div className="mx-[30px] md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />
+        <div className="hidden md:block md:max-w-[796px] md:mx-auto" style={{ borderTop: "1px solid #D9D9D9", marginTop: 63, marginBottom: 72 }} />
         {/* Próximos eventos + Emergencia */}
-        <div className="mt-7 md:max-w-5xl md:mx-auto px-4">
+        <div className="md:max-w-[800px] md:mx-auto px-[30px] md:px-0">
           {/* Próximos eventos */}
           <div>
-            <p className="text-[#3D2B1F] text-center mb-4" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: 1 }}>
-              Próximos eventos
+            <p className="text-[#3D2B1F] md:text-[#54432B] text-center mb-[21px] md:mb-[45px] text-[32px] md:text-[44px] leading-[41px] md:leading-[57px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700 }}>
+              {ui["Título eventos"] ?? "Próximos Eventos"}
             </p>
-            <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4">
+            <div className="flex flex-col gap-[45px] md:grid md:grid-cols-2 md:gap-5">
               {upcomingEvents.length === 0 && (
                 <p className="text-[#9B9280] text-[13px] text-center py-4 md:col-span-2">No hay eventos próximos.</p>
               )}
               {upcomingEvents.slice(0, 4).map((ev) => (
-                <div key={ev.id} className="bg-[#F3EDE4] rounded-2xl overflow-hidden flex shadow-sm">
-                  <div className="w-[72px] shrink-0 flex flex-col items-center justify-center py-4 text-white" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 100%)" }}>
-                    <span className="text-[28px] font-bold leading-none">{ev.day}</span>
-                    <span className="text-[13px] font-semibold mt-0.5">{ev.month}</span>
-                    <span className="text-[11px] text-white/80 mt-1">{ev.time}</span>
+                <div key={ev.id} className="bg-[#F3ECE4] rounded-2xl md:rounded-[24px] overflow-hidden flex" style={{ height: 164, boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
+                  <div className="w-[80px] shrink-0 flex flex-col items-center justify-center py-4" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 100%)", color: "#FFFBF3" }}>
+                    <span className="leading-none" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 40 }}>{ev.day}</span>
+                    <span className="leading-none mt-1" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24 }}>{ev.month}</span>
+                    <span className="mt-2" style={{ width: 53, height: 1, backgroundColor: "#86BA86" }} />
+                    <span className="mt-1.5 leading-none" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 16 }}>{ev.time}</span>
                   </div>
-                  <div className="flex-1 px-4 py-3.5">
-                    <h3 className="font-semibold text-[#2D2D2D] text-[14px] leading-snug mb-1">{ev.title}</h3>
-                    <p className="text-[#6B6B6B] text-[12px] leading-relaxed mb-2">{ev.description}</p>
-                    <div className="flex items-center gap-1.5 text-[#7B6354]">
-                      <i className="fi-rs-marker shrink-0" style={{ fontSize: 11 }} />
-                      <span className="text-[11px]">{ev.location}</span>
+                  <div className="flex-1 px-4 py-3.5 flex flex-col overflow-hidden">
+                    <h3 className="leading-snug mb-1" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{ev.title}</h3>
+                    <p className="leading-relaxed mb-2 overflow-hidden" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, color: "#54432B", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{ev.description}</p>
+                    <div className="flex items-center gap-1.5 mt-auto">
+                      <i className="fi-rs-marker shrink-0" style={{ fontSize: 12, color: "#DBA33B" }} />
+                      <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{ev.location}</span>
                     </div>
                   </div>
                 </div>
@@ -342,26 +332,28 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* Filete entre eventos y emergencia (Figma) */}
+          <div className="md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />
+          <div className="hidden md:block" style={{ borderTop: "1px solid #D9D9D9", marginTop: 73, marginBottom: 72 }} />
+
           {/* Emergencia */}
-          <div className="mt-7">
-            <div className="bg-[#F3ECE4] rounded-2xl p-6 text-center">
-              <h2 className="font-playfair text-[20px] font-bold text-[#2D2D2D] mb-3 underline decoration-2 underline-offset-4">
-                Emergencia
-              </h2>
-              <p className="text-[#4A4A4A] text-[13px] leading-relaxed mb-4">
-                Si necesitas atención médica inmediata,<br />comunícate con la recepción llamando al:
-              </p>
-              <a href="tel:3500" className="inline-flex items-center gap-2 bg-[#B85C45] text-white font-semibold text-[16px] px-8 py-2.5 rounded-full mb-5 active:opacity-80">
-                <i className="fi-rs-phone-call" style={{ fontSize: 16 }} />
-                3500
-              </a>
-              <p className="text-[#4A4A4A] text-[13px] leading-relaxed mb-4">
-                Si te encuentras fuera del Hotel, llama al:
-              </p>
-              <a href="tel:+56223223500" className="inline-flex items-center gap-2 bg-[#B85C45] text-white font-semibold text-[16px] px-8 py-2.5 rounded-full active:opacity-80">
-                <i className="fi-rs-phone-call" style={{ fontSize: 16 }} />
-                +562 2322 3500
-              </a>
+          <div>
+            {/* Figma mobile "Emergencia": 382×307 r24, título 24, texto 16 (ancho 290), botones rojos 32 Medium 20 */}
+            <div className="md:hidden flex flex-col items-center bg-[#F3ECE4] rounded-[24px] text-center" style={{ minHeight: 307, paddingTop: 27, paddingBottom: 30, fontFamily: "'Cooper Hewitt', sans-serif", color: "#54432B" }}>
+              <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: "41px" }}>{ui["Título emergencia"] ?? "Emergencia"}</h2>
+              <span style={{ width: 207, height: 1, background: "#DB7C59" }} />
+              <p style={{ fontSize: 16, lineHeight: "21px", width: 290, maxWidth: "calc(100% - 40px)", marginTop: 10 }}>{ui["Emergencia — intro"] ?? "Si necesitas atención médica inmediata, comunícate con la recepción llamando desde tu habitación al:"}</p>
+              <a href="tel:3500" className="flex items-center justify-center rounded-[24px] bg-[#DB7C59] active:bg-[#AF4E2B]" style={{ minWidth: 117, height: 32, padding: "0 16px", marginTop: 11, fontWeight: 500, fontSize: 20, color: "#F3ECE4" }}>{ui["Emergencia — teléfono interno"] ?? "3500"}</a>
+              <p style={{ fontSize: 16, lineHeight: "21px", width: 290, maxWidth: "calc(100% - 40px)", marginTop: 35 }}>{ui["Emergencia — intro externa"] ?? "Si te encuentras fuera del Hotel, llama al:"}</p>
+              <a href="tel:+56223223500" className="flex items-center justify-center rounded-[24px] bg-[#DB7C59] active:bg-[#AF4E2B]" style={{ minWidth: 185, height: 32, padding: "0 16px", marginTop: 4, fontWeight: 500, fontSize: 20, color: "#F3ECE4" }}>{ui["Emergencia — teléfono externo"] ?? "+562 2322 3500"}</a>
+            </div>
+            <div className="hidden md:flex flex-col items-center bg-[#F3ECE4] rounded-[24px] text-center" style={{ height: 340, paddingTop: 17, fontFamily: "'Cooper Hewitt', sans-serif", color: "#54432B" }}>
+              <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 28, lineHeight: "41px" }}>{ui["Título emergencia"] ?? "Emergencia"}</h2>
+              <span style={{ width: 433, height: 1, background: "#DB7C59" }} />
+              <p style={{ fontSize: 18, lineHeight: "23px", width: 520, marginTop: 21 }}>{ui["Emergencia — intro"] ?? "Si necesitas atención médica inmediata, comunícate con la recepción llamando desde tu habitación al:"}</p>
+              <a href="tel:3500" className="flex items-center justify-center rounded-[24px] bg-[#DB7C59] hover:bg-[#C96A4B]" style={{ minWidth: 179, height: 37, padding: "0 24px", marginTop: 8, fontWeight: 500, fontSize: 20, color: "#F3ECE4" }}>{ui["Emergencia — teléfono interno"] ?? "3500"}</a>
+              <p style={{ fontSize: 18, lineHeight: "23px", marginTop: 61 }}>{ui["Emergencia — intro externa"] ?? "Si te encuentras fuera del Hotel, llama al:"}</p>
+              <a href="tel:+56223223500" className="flex items-center justify-center rounded-[24px] bg-[#DB7C59] hover:bg-[#C96A4B]" style={{ minWidth: 182, height: 37, padding: "0 20px", marginTop: 8, fontWeight: 500, fontSize: 20, color: "#F3ECE4" }}>{ui["Emergencia — teléfono externo"] ?? "+562 2322 3500"}</a>
             </div>
           </div>
         </div>
@@ -369,5 +361,44 @@ export default function HomePage() {
 
       <BottomNav />
     </div>
+  );
+}
+
+
+// Tarjeta de alertas (Figma: componente "Alertas" mobile 381×70 y "Alertas Desktop" 388×112).
+// Sin alertas → "No Hay Alertas / Todo está en orden."; con alertas → "Alertas Activas" que se despliega al presionar.
+function AlertsCard({ alerts, ui }: { alerts: Alert[]; ui: Record<string, string> }) {
+  const [open, setOpen] = useState(false);
+  const on = alerts.length > 0;
+  const fg = on ? "#FFFBF3" : "#54432B";
+  const noTitle = ui["Sin alertas"] && ui["Sin alertas"] !== "No hay Alertas" ? ui["Sin alertas"] : "No Hay Alertas";
+  return (
+    <button
+      type="button"
+      onClick={() => on && setOpen(o => !o)}
+      className={`w-full text-left rounded-[12px] flex items-start min-h-[70px] md:min-h-[112px] gap-4 md:gap-[11px] pl-[10px] pr-[18px] py-[10px] md:pl-[14px] md:pr-4 md:pt-[27px] md:pb-5 ${on ? "bg-[#DB7C59]" : "bg-[#F3ECE4] cursor-default"}`}
+      style={{ boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}
+    >
+      <span className={`flex items-center justify-center shrink-0 w-12 h-12 md:w-[46px] md:h-[46px] rounded-[4px] md:rounded-[12px] md:mt-1 ${on ? "bg-[#FFFBF3]" : ""}`} style={on ? undefined : { border: "1px solid #DB7C59" }}>
+        <i className="fi-ts-bell-ring" style={{ fontSize: 26, color: "#DB7C59", lineHeight: 1 }} />
+      </span>
+      <span className="flex-1 block">
+        <span className="block text-[20px] leading-6 md:text-[24px] md:leading-[30px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, color: on ? "#FFFBF3" : "#DB7C59" }}>
+          {on ? (ui["Alertas activas"] ?? "Alertas Activas") : noTitle}
+        </span>
+        {on && open ? (
+          alerts.map((alert, i) => (
+            <span key={alert.id} className="block text-[16px] leading-[21px] md:text-[18px] md:leading-[23px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", color: fg, marginTop: i > 0 ? 21 : 4 }}>
+              {alert.title}{alert.message ? ` — ${alert.message}` : ""}
+            </span>
+          ))
+        ) : (
+          <span className="block text-[16px] leading-[21px] md:text-[18px] md:leading-[23px] mt-1 md:mt-0" style={{ fontFamily: "'Cooper Hewitt', sans-serif", color: fg }}>
+            {on ? (ui["Alertas activas — detalle"] ?? "Presiona aquí para ver las alertas.") : (ui["Sin alertas — detalle"] ?? "Todo está en orden.")}
+          </span>
+        )}
+      </span>
+      {on && <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"} self-center md:self-start md:mt-4`} style={{ fontSize: 20, color: "#FFFBF3" }} />}
+    </button>
   );
 }

@@ -37,6 +37,24 @@ function EditModal({ item, onSave, onClose }: { item: Partial<Item>; onSave: (d:
   );
 }
 
+function ActiveToggle({ active, onChange }: { active: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={active}
+      onClick={() => onChange(!active)}
+      title={active ? "Habilitado — clic para deshabilitar" : "Deshabilitado — clic para habilitar"}
+      className="flex items-center gap-2 shrink-0"
+    >
+      <span className={`text-[11px] font-medium ${active ? "text-[#1B4332]" : "text-gray-400"}`}>{active ? "Habilitado" : "Deshabilitado"}</span>
+      <span className={`relative inline-block w-9 h-5 rounded-full transition-colors ${active ? "bg-[#1B4332]" : "bg-gray-300"}`}>
+        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${active ? "translate-x-4" : ""}`} />
+      </span>
+    </button>
+  );
+}
+
 export default function RestaurantesAdminClient({ initialItems, initialPrograms = [], initialSchedules = [] }: { initialItems: Item[]; initialPrograms?: HeroProgram[]; initialSchedules?: Schedule[] }) {
   const [activeRest, setActiveRest] = useState(RESTAURANTS[0]);
   const [items, setItems] = useState(initialItems);
@@ -108,6 +126,11 @@ export default function RestaurantesAdminClient({ initialItems, initialPrograms 
     if (isNew) setItems(s => [...s, json.item]);
     else setItems(s => s.map(x => x.id === json.item.id ? json.item : x));
     setEditing(null);
+  };
+
+  const handleToggle = async (ids: number[], active: boolean) => {
+    setItems(s => s.map(x => ids.includes(x.id) ? { ...x, active } : x));
+    await Promise.all(ids.map(id => fetch("/api/admin/restaurantes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) })));
   };
 
   const handleDelete = async (id: number) => {
@@ -223,16 +246,20 @@ export default function RestaurantesAdminClient({ initialItems, initialPrograms 
         if (visible.length === 0) return null;
         return (
         <div key={cat} className="mb-6">
-          <h2 className="font-semibold text-gray-700 text-[14px] mb-2 uppercase tracking-wide">{cat}</h2>
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="font-semibold text-gray-700 text-[14px] uppercase tracking-wide">{cat}</h2>
+            <ActiveToggle active={catItems.some(i => i.active)} onChange={v => handleToggle(catItems.map(i => i.id), v)} />
+          </div>
           <div className="flex flex-col gap-2">
             {visible.map(item => (
-              <div key={item.id} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3">
+              <div key={item.id} className={`bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3 ${item.active ? "" : "opacity-60"}`}>
                 <div className="flex-1">
                   <p className="font-medium text-gray-900 text-[14px]">{item.name}</p>
                   {item.description && <p className="text-gray-400 text-[12px] mt-0.5 line-clamp-2">{item.description}</p>}
                   {item.price && <p className="text-[#1B4332] font-semibold text-[12px] mt-1">{item.price}</p>}
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex gap-2 shrink-0 items-center">
+                  <ActiveToggle active={item.active} onChange={v => handleToggle([item.id], v)} />
                   <button onClick={() => setEditing(item)} className="p-1.5 rounded-lg hover:bg-gray-50 text-gray-400 hover:text-gray-700"><Pencil size={14} /></button>
                   <button onClick={() => handleDelete(item.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500"><Trash2 size={14} /></button>
                 </div>
