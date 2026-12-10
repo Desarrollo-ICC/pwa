@@ -140,11 +140,11 @@ function SectionBody({ secKey, label, rows, openLav, setOpenLav }: {
             const lines = (item.content ?? "").split("\n").filter(l => l.trim());
             return (
               <div key={item.id} className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2">
-                <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{item.title}</h3>
+                <h3 className="d-label md:!mb-[6px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 9 }}>{item.title}</h3>
                 {lines.map((l, i) => {
                   const [name, price] = l.split(/\s+—\s+/);
                   return (
-                    <div key={i} className="d-list-row flex justify-between items-center gap-3 min-h-[30px] pt-[5px] pb-1" style={{ borderTop: "1px solid #D7D2CB" }}>
+                    <div key={i} className="d-list-row flex justify-between items-center gap-3 min-h-[30px] pt-1 pb-[5px]" style={{ borderTop: "1px solid #D7D2CB" }}>
                       <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>{name}</span>
                       {price && <span className="shrink-0" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#DBA33B" }}>{price}</span>}
                     </div>

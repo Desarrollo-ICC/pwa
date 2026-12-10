@@ -361,7 +361,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (emergency && /^[+\d\s]+$/.test((b.content ?? "").trim())) {
     const tel = (b.content ?? "").replace(/\s/g, "");
     return (
-      <div className="flex flex-col items-center gap-4 text-center pb-[26px]">
+      <div className="emerg-call flex flex-col items-center gap-[27px] md:gap-4 text-center max-md:-mt-[2px] pb-[36px] md:pb-[26px]">
         <p className="d-body text-[#54432B] text-[16px] leading-[21px] max-w-[384px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b.title}</p>
         <a href={`tel:${tel}`} className="inline-flex items-center justify-center bg-[#DB7C59] text-[#F3ECE4] h-8 md:h-[37px] min-w-[117px] px-4 rounded-[24px] transition-colors hover:bg-[#C96A4B] active:bg-[#AF4E2B]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20, lineHeight: "26px" }}>
           {b.content}

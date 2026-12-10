@@ -49,7 +49,7 @@ export default function GimnasioPage() {
           {!uiText.loaded ? null : uiText("Aviso sin actividades", "") ? (
             <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{uiText("Aviso sin actividades", "")}</p>
           ) : classes.length > 0 ? (
-            classes.map(c => <GymCard key={c.id} c={c} />)
+            <div className="flex flex-col gap-5 max-md:mt-[5px]">{classes.map(c => <GymCard key={c.id} c={c} />)}</div>
           ) : (
             <p className="text-[#9B9280] text-center py-6 text-[14px]">Cargando clases...</p>
           )}
@@ -57,8 +57,8 @@ export default function GimnasioPage() {
           {/* Reglamento de Higiene y Seguridad (Figma nov. 2026 — igual que Piscinas) */}
           {uiText("Reglamento — puntos", "") && (
             <>
-              <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: 26 }} />
-              <h2 className="d-h2" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Título reglamento", "Reglamento de Higiene y Seguridad")}</h2>
+              <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 30, marginBottom: 28 }} />
+              <h2 className="d-h2 max-md:mb-1" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Título reglamento", "Reglamento de Higiene y Seguridad")}</h2>
               <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" }}>{uiText("Reglamento — intro", "")}</p>
               <ul className="flex flex-col gap-4" style={{ listStyle: "disc", paddingLeft: 24 }}>
                 {uiText("Reglamento — puntos", "").split("\n").filter(Boolean).map((t, i) => (
@@ -85,7 +85,7 @@ function GymCard({ c }: { c: GymClass }) {
         <p className="d-body mt-[5px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 63 }}>{c.description}</p>
       )}
       {(c.price || c.schedule) && (
-        <div className="flex items-center justify-between gap-3" style={{ borderTop: "1px solid #D7D2CB", padding: "6px 0 5px" }}>
+        <div className="flex items-center justify-between gap-3" style={{ borderTop: "1px solid #D7D2CB", padding: "7px 0 5px" }}>
           <span className="flex items-center gap-1.5">
             {c.schedule && <i className="fi-rs-clock-three" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />}
             <span style={{ ...txt, color: "#54432B" }}>{c.schedule}</span>

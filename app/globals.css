@@ -226,4 +226,10 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   .hero-h-chips .hero-volver button { height: 30px !important; }
 }
 
+/* Emergencia (Figma 442): el segundo teléfono va a 4px de su texto */
+@media (max-width: 767px) {
+  div:has(> .emerg-call) ~ div > .emerg-call { gap: 4px; }
+}
 
+/* Las negritas no deben agrandar la línea (Figma: interlineado fijo) */
+p > strong, li > strong { line-height: 0; }

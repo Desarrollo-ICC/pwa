@@ -47,7 +47,7 @@ export default function SkiRentalPage() {
         </div>
       </div>
 
-      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto flex flex-col gap-6">
+      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto flex flex-col gap-5 md:gap-6">
         {(loading || !uiText.loaded) && <p className="text-[#9B9280] text-center py-10 text-[14px]">Cargando…</p>}
         {/* Fuera de temporada (interruptor en ui-ski-rental) */}
         {!loading && uiText.loaded && uiText("Aviso fuera de temporada", "") && (
@@ -56,11 +56,11 @@ export default function SkiRentalPage() {
         {!loading && uiText.loaded && !uiText("Aviso fuera de temporada", "") && (
           <>
             {/* Intro (Figma) */}
-            <p className="d-body whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>
+            <p className="d-body whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>
               {uiText("Intro", INTRO)}
             </p>
             {/* Filete + advertencia del dólar (Figma) */}
-            <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB" }} />
+            <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: 24 }} />
             {/* Advertencia opcional: vacía por defecto (ajuste nov. 2026); editable en ui-ski-rental */}
             {uiText("Advertencia", "") && (
               <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 700, fontSize: 16, color: "#C66E4E" }}>
@@ -81,28 +81,22 @@ export default function SkiRentalPage() {
   );
 }
 
-// Grupo de precios desplegable (Ajustes 11.08: comienza cerrado)
+// Grupo de precios (Figma nov. 2026: card abierta — título Poltawski Bold 20, filas de 30px con filete,
+// "Equipo Completo / Ski / Snow …" en dos líneas con el precio dorado en la primera)
 function RentalGroupCard({ title, rows }: { title: string; rows: Activity[] }) {
-  const [open, setOpen] = useState(false);
+  const txt = { fontFamily: "Cooper Hewitt, sans-serif", fontSize: 15, lineHeight: "30px" };
   return (
-    <div className="bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2 flex flex-col">
-      <button onClick={() => setOpen(o => !o)} className="w-full flex justify-between items-center gap-3 py-2">
-        <span className="d-label text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{title}</span>
-        <span className="flex items-center gap-2 shrink-0">
-          <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 13, color: "#9B9280" }}>{rows.length} artículos</span>
-          <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"}`} style={{ fontSize: 13, color: "#B9AE9C" }} />
-        </span>
-      </button>
-      {open && (
-        <div className="flex flex-col divide-y divide-[#E8DDD0]">
-          {rows.map(r => (
-            <div key={r.id} className="flex justify-between items-center gap-3 py-2.5">
-              <span style={{ fontFamily: "Cooper Hewitt, sans-serif", fontSize: 15, color: "#54432B" }}>{r.name}</span>
-              {r.price && <span className="shrink-0" style={{ fontFamily: "Cooper Hewitt, sans-serif", fontSize: 15, color: "#DBA33B" }}>{r.price}</span>}
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 pb-[3px] flex flex-col">
+      <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{title}</h3>
+      {rows.map(r => {
+        const m = r.name.match(/^(.+?)\s+(Ski \/ Snow.*)$/i);
+        return (
+          <div key={r.id} className="flex justify-between items-start gap-3" style={{ boxShadow: "inset 0 1px 0 #D7D2CB" }}>
+            <p className="relative top-[3px] md:top-0" style={{ ...txt, color: "#54432B" }}>{m ? <>{m[1]}<br />{m[2]}</> : r.name}</p>
+            {r.price && <span className="relative top-[3px] md:top-0 shrink-0" style={{ ...txt, color: "#DBA33B" }}>{r.price}</span>}
+          </div>
+        );
+      })}
     </div>
   );
 }
