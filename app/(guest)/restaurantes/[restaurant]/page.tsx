@@ -32,7 +32,7 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
   const foodSlugs = new Set(FOOD.map(slugifyCat));
   const menuCats = Array.from(new Set(items.filter(i => !foodSlugs.has(slugifyCat(i.category))).map(i => i.category)));
   const intro = uiText(`Intro — ${restaurant}`, "");
-  const rule = <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />;
+  const rule = <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />;
   const h2 = { fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" as const };
   const rowLink = (label: string, href: string) => (
     <Link
@@ -41,7 +41,7 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
       className="d-row flex justify-between items-center px-4 rounded-[12px] bg-[#F3ECE4] shadow-sm active:opacity-80"
       style={{ height: 50 }}
     >
-      <span className="d-row-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{label}</span>
+      <span className="d-row-label md:pt-1 md:leading-[36px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{label}</span>
       <ChevronRight size={18} className="text-[#D7D2CB] shrink-0" />
     </Link>
   );
@@ -73,13 +73,13 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
         {schedules.length > 0 && (
           <>
             {intro && rule}
-            <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="d-label mb-3">
+            <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="d-label mb-3 md:mb-0 md:!leading-[40px]">
               {uiText("Título horarios", "Horarios de Atención:")}
             </h2>
             {schedules.map(s => {
               const info = s.info.trim();
-              const p = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" };
-              if (/^[^:]{2,30}:$/.test(info)) return <p key={s.id} className="d-body" style={{ ...p, fontWeight: 700, marginTop: 10 }}>{info}</p>;
+              const p = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.35, color: "#54432B" };
+              if (/^[^:]{2,30}:$/.test(info)) return <p key={s.id} className={`d-body ${schedules[0]?.id === s.id ? "" : "mt-[22px] md:mt-[23px]"}`} style={{ ...p, fontWeight: 700 }}>{info}</p>;
               // "Horario General: de 12:00 a 24:00" → etiqueta en negrita (Figma)
               const m = info.match(/^(Horario[^:]*:)\s*(.+)$/i);
               return m

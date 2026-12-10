@@ -63,18 +63,19 @@ async function main() {
   ]);
   await replacePage('como-llegar', '¿Cómo llegar?', [
     { block: 'hero', title: 'Imagen de cabecera', content: null, image: HERO, order: 0 },
-    { block: 'text', title: 'En avión desde Santiago', content: '1. Avión a Concepción, 50 minutos.\n2. Transfer Concepción al Hotel, 2 horas y 30 minutos.', order: 1 },
-    { block: 'text', title: 'En Auto desde Santiago', content: '1. Auto vía Ruta 5 Sur hasta Chillán, 4 horas (400 km).\n2. Vía ruta N° 55 en km 80, 1 hora 15 minutos.', order: 2 },
-    { block: 'text', title: 'En Tren desde Santiago', content: '1. De Estación Central a Estación Chillán, 5 horas.\n2. Transfer al Hotel, 1 hora.', order: 3 },
-    { block: 'text', title: 'Seguridad en la Ruta:', content: 'Por las condiciones de la montaña, es obligatorio el uso de cadenas en tu vehículo para garantizar un trayecto seguro hacia el hotel.', order: 4 },
+    { block: 'section', title: '¿Cómo Llegar?', content: '', order: 1 },
+    { block: 'text', title: 'En avión desde Santiago', content: '1. Avión a Concepción, 50 minutos.\n2. Transfer Concepción al Hotel, 2 horas y 30 minutos.', order: 2 },
+    { block: 'text', title: 'En Auto desde Santiago', content: '1. Auto vía Ruta 5 Sur hasta Chillán, 4 horas (400 km).\n2. Vía ruta N° 55 en km 80, 1 hora 15 minutos.', order: 3 },
+    { block: 'text', title: 'En Tren desde Santiago', content: '1. De Estación Central a Estación Chillán, 5 horas.\n2. Transfer al Hotel, 1 hora.', order: 4 },
+    { block: 'text', title: 'Seguridad en la Ruta:', content: 'Por las condiciones de la montaña, es obligatorio el uso de cadenas en tu vehículo para garantizar un trayecto seguro hacia el hotel.', order: 5 },
     // Obs. 9: botón "Plan de Invierno" — queda inactivo hasta definir el link/imagen
-    { block: 'section', title: 'Plan de Invierno', content: 'Descarga y revisa la planificación de la SEREMI para tener un trayecto seguro hasta el hotel.', order: 5 },
-    { block: 'button', title: 'Plan de Invierno', content: '', order: 6, active: false },
+    { block: 'section', title: 'Plan de Invierno', content: 'Descarga y revisa la planificación de la SEREMI para tener un trayecto seguro hasta el hotel.', order: 6 },
+    { block: 'button', title: 'Plan de Invierno', content: '', order: 7, active: false },
   ]);
   await replacePage('que-empacar', '¿Qué debo empacar?', [
     { block: 'hero', title: 'Imagen de cabecera', content: null, image: HERO, order: 0 },
     { block: 'intro', title: null, content: 'El clima de montaña es tan dinámico como el paisaje. Para que aproveches cada momento, te compartimos algunas recomendaciones.', order: 1 },
-    { block: 'text', title: 'Temperaturas Según la Época del Año', content: '- Verano (diciembre – febrero) Temperaturas entre 18 °C y 30 °C, cielos despejados y baja probabilidad de lluvias. La época ideal para senderismo, cicloturismo y paseos por el valle.\n- Primavera y Otoño (marzo – abril / octubre – noviembre) Temperaturas entre 12 °C y 20 °C con lluvias moderadas. El bosque se transforma ofreciendo colores y sensaciones únicas.\n- Invierno (junio – agosto) Temperaturas entre 0 °C y 15 °C con frecuentes nevadas. La temporada perfecta para esquí y actividades en la nieve.', order: 2 },
+    { block: 'text', title: 'Temperaturas Según la Época del Año', content: '- Verano (diciembre – febrero) Temperaturas entre 18 °C y 30 °C, cielos despejados y baja probabilidad de lluvias. La época ideal para senderismo, cicloturismo y paseos por el valle.\n\n- Primavera y Otoño (marzo – abril / octubre – noviembre) Temperaturas entre 12 °C y 20 °C con lluvias moderadas. El bosque se transforma ofreciendo colores y sensaciones únicas.\n\n- Invierno (junio – agosto) Temperaturas entre 0 °C y 15 °C con frecuentes nevadas. La temporada perfecta para esquí y actividades en la nieve.', order: 2 },
     { block: 'text', title: 'Ropa Recomendada', content: 'Para disfrutar del hotel y de las actividades al aire libre te recomendamos traer ropa que pueda usarse en capas y así, adaptarte fácilmente a los cambios de temperatura.\n- Primera Capa: Ropa interior térmica de secado rápido.\n- Segunda Capa: Ropa para mantenerse abrigado.\n- Tercera Capa: Chaqueta y pantalón cortaviento e impermeable.\n\nTambién incluye en tu maleta:\n- Traje de Baño\n- Sandalias\n- Zapatos de trekking cómodos (evitar zapatillas de running).\n\nAccesorios:\n- Gorro para el sol y gorro de abrigo\n- Guantes impermeables y cortaviento\n- Cuello tipo buff o bandana\n- Anteojos con filtro UV\n- Bloqueador solar y protector labial\n- Repelente de insectos\n- Botella de agua recargable\n- Mochila pequeña', order: 3 },
     { block: 'text', title: 'Medicamentos', content: 'Si utilizas alguna medicación, recuerda traerla. No hay farmacias en los alrededores del hotel.', order: 4 },
   ]);
@@ -83,8 +84,8 @@ async function main() {
   await replacePage('recomendaciones', 'Recomendaciones', [
     { block: 'hero', title: 'Imagen de cabecera', content: null, image: '/images/fig-hero-recomendaciones.jpg', order: 0 },
     { block: 'intro', title: null, content: 'Saca el máximo provecho a tu estadía siguiendo estas recomendaciones:', order: 1 },
-    { block: 'text', title: 'Disfruta los espacios del hotel', content: 'Espacios pensados para toda la familia, salones, áreas de descanso y actividades recreativas para complementar tu experiencia.', order: 2 },
-    { block: 'text', title: 'Prepárate para el clima', content: '- Viste en capas con ropa térmica e impermeable. Utiliza guantes, gorro, lentes de sol y protector solar.\n- Prefiere calzado antideslizante para caminar sobre nieve o hielo.\n- Lleva traje de baño y sandalias para disfrutar de las piscinas y termas.', order: 3 },
+    { block: 'text', title: 'Disfruta los Espacios del Hotel', content: 'Espacios pensados para toda la familia, salones, áreas de descanso y actividades recreativas para complementar tu experiencia.', order: 2 },
+    { block: 'text', title: 'Prepárate para el clima', content: '- Viste en capas con ropa térmica e impermeable. Utiliza guantes, gorro, lentes de sol y protector solar.\n\n- Prefiere calzado antideslizante para caminar sobre nieve o hielo.\n\n- Lleva traje de baño y sandalias para disfrutar de las piscinas y termas.', order: 3 },
     { block: 'text', title: 'Equipamiento', content: 'En el hotel disponemos de un servicio de arriendo de equipos de ski y snowboard, por lo que no es estrictamente necesario traer los tuyos.', order: 4 },
     { block: 'text', title: 'Disfruta la montaña', content: 'Aprovecha el acceso a las canchas de ski y snowboard. También, puedes reservar actividades como motos de nieve, caminatas con raquetas o heli-ski (para esquiadores con experiencia).', order: 5 },
     { block: 'text', title: 'Relájate después de la aventura', content: 'Recupera energías en las piscinas temperadas o disfruta de un masaje y tratamientos disponibles en el spa, ideales para descansar después de un día en la nieve.', order: 6 },
@@ -295,6 +296,34 @@ async function main() {
     const m = (g.content ?? '').match(/^\*\*(\d\. [^*]+)\*\*\n([\s\S]+)$/);
     if (m && !g.title) await db.update(T).set({ title: m[1], content: m[2] }).where(eq(T.id, g.id));
   }
+
+  // Guardería: normas 2, 5 y 6 con viñetas y 3 en un solo párrafo, como el Figma
+  const GUARD: Record<string, string> = {
+    '2. Ingreso y retiro': '- Siempre con un adulto responsable. Se debe firmar ingreso y entregar información actualizada (salud, alergias, contacto).\n- Mantener teléfono disponible ante emergencias. Ante cualquier situación, el equipo contactará al adulto registrado.',
+    '3. Bienestar': 'La permanencia debe ser voluntaria. No se permite consumo de alimentos dentro del recinto.',
+    '5. Uso de espacios y materiales': '- Juguetes permanecen en la guardería (solo se llevan manualidades).\n- Espacios y mobiliario son de uso preferente de los niños/as.\n- Adultos pueden acompañar en zonas habilitadas.',
+    '6. Convivencia': '- Caminar dentro del espacio y jugar de forma respetuosa.\n- Cuidar y ordenar materiales.\n- Respetar a otros niños/as, especialmente a los más pequeños.\n- Usar juegos y estructuras de forma segura.',
+  };
+  for (const [title, content] of Object.entries(GUARD))
+    await db.update(T).set({ content }).where(and(eq(T.page, 'guarderia'), eq(T.block, 'text'), eq(T.title, title)));
+
+  // Reglamento → "Generalidades": cada punto numerado pasa a ser un bloque con título (Poltawski 20 en el Figma)
+  {
+    const all = (await db.select().from(T).where(eq(T.page, 'reglamento'))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const big = all.find(r => r.block === 'text' && !r.title && /^\*\*1\. /.test(r.content ?? ''));
+    if (big) {
+      const parts = (big.content ?? '').split(/\n*\*\*(\d\. [^*]+)\*\*\n/).filter(x => x.trim());
+      const names = ['1. Datos Reserva', '2. Monto de la Reserva', '3. Obligaciones al Ingreso', '4. Horarios', '5. Obligación al Egreso', '6. Formas de Pago', '7. Prohibiciones'];
+      const n = parts.length / 2;
+      for (const r of all) if ((r.order ?? 0) > (big.order ?? 0)) await db.update(T).set({ order: (r.order ?? 0) + n - 1 }).where(eq(T.id, r.id));
+      await db.delete(T).where(eq(T.id, big.id));
+      for (let i = 0; i < n; i++)
+        await db.insert(T).values({ page: 'reglamento', pageTitle: big.pageTitle, block: 'text', title: names[i] ?? parts[2 * i].replace(/\.$/, ''), content: parts[2 * i + 1].trim(), order: (big.order ?? 0) + i });
+    }
+  }
+
+  // La Grieta: la carta de bebidas se llama "Bebidas con y sin Alcohol" en el Figma
+  await db.update(restaurantItems).set({ category: 'Bebidas con y sin Alcohol' }).where(and(eq(restaurantItems.restaurant, 'lagrieta'), eq(restaurantItems.category, 'Otras Bebidas')));
 
   // Sala de Yoga: nombre unificado en las tarjetas
   await db.execute(sql`update info_pages set content = replace(content, '@Sala de Yoga & Meditaciones', '@Sala de Yoga & Meditación') where page = 'sala-yoga'`);

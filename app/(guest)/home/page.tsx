@@ -217,7 +217,7 @@ export default function HomePage() {
         <img src="/images/fig-home-hero.jpg" alt="Hotel Termas" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/40 md:hidden" />
         <div className="absolute inset-0 hidden md:block" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%)" }} />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-x-0 top-0 h-[210px] md:h-[201px] flex items-center justify-center">
           <h1 className="font-playfair text-white text-[40px] font-bold drop-shadow-lg text-center" style={{ lineHeight: "44px" }}>
             {getWelcome(guestName)},<br className="md:hidden" /> {guestName}
           </h1>
@@ -236,16 +236,16 @@ export default function HomePage() {
           <div className="grid grid-cols-3 md:flex md:flex-wrap md:justify-center md:max-w-[660px] md:mx-auto gap-x-5 gap-y-[15px] md:gap-5 mb-5 md:mb-0">
             {quickLinks.map((link) => (
               <Link key={link.href} href={link.href} className="block md:w-[145px]">
-                <div className="rounded-2xl md:rounded-[12px] flex flex-col items-center gap-2 md:gap-[10px] active:scale-95 transition-transform justify-center w-full aspect-square" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
-                  <i className={`${link.iconClass} text-white text-[38px] md:text-[48px]`} style={{ lineHeight: 1 }} />
-                  <span className="text-white text-center px-1 text-[14px] md:text-[20px] md:max-w-[125px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, lineHeight: 1.15, color: "#FFFBF3" }}>{link.label}</span>
+                <div className="rounded-2xl md:rounded-[12px] flex flex-col items-center gap-[10px] pt-[9px] md:gap-[13px] md:pt-[10px] active:scale-95 transition-transform justify-center w-full aspect-square" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
+                  <i className={`${link.iconClass} text-white text-[38px] h-[38px] leading-[38px] md:text-[48px] md:h-[48px] md:leading-[48px]`} />
+                  <span className="text-white text-center px-1 text-[14px] leading-[18px] md:text-[20px] md:leading-[23px] md:max-w-[125px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, color: "#FFFBF3" }}>{link.label}</span>
                 </div>
               </Link>
             ))}
           </div>
 
           {/* Filete bajo los accesos (Figma: Vector 10) */}
-          <div className="md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />
+          <div className="md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />
           <div className="hidden md:block" style={{ borderTop: "1px solid #D9D9D9", marginTop: 73, marginBottom: 72 }} />
 
           {/* Alertas — mobile: below quick links, desktop: moved to clima row */}
@@ -298,8 +298,8 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="mx-[30px] md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />
-        <div className="hidden md:block md:max-w-[796px] md:mx-auto" style={{ borderTop: "1px solid #D9D9D9", marginTop: 63, marginBottom: 72 }} />
+        <div className="mx-[30px] md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />
+        <div className="hidden md:block md:max-w-[796px] md:mx-auto" style={{ borderTop: "1px solid #D9D9D9", marginTop: 72, marginBottom: 71 }} />
         {/* Próximos eventos + Emergencia */}
         <div className="md:max-w-[800px] md:mx-auto px-[30px] md:px-0">
           {/* Próximos eventos */}
@@ -313,18 +313,18 @@ export default function HomePage() {
               )}
               {upcomingEvents.slice(0, 4).map((ev) => (
                 <div key={ev.id} className="bg-[#F3ECE4] rounded-2xl md:rounded-[24px] overflow-hidden flex" style={{ height: 164, boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
-                  <div className="w-[80px] shrink-0 flex flex-col items-center justify-center py-4" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 100%)", color: "#FFFBF3" }}>
-                    <span className="leading-none" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 40 }}>{ev.day}</span>
-                    <span className="leading-none mt-1" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24 }}>{ev.month}</span>
-                    <span className="mt-2" style={{ width: 53, height: 1, backgroundColor: "#86BA86" }} />
-                    <span className="mt-1.5 leading-none" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 16 }}>{ev.time}</span>
+                  <div className="w-[80px] shrink-0 flex flex-col items-center pt-[25px]" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 100%)", color: "#FFFBF3" }}>
+                    <span style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 40, lineHeight: "52px" }}>{ev.day}</span>
+                    <span className="-mt-3" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: "31px" }}>{ev.month}</span>
+                    <span className="mt-[3px] shrink-0" style={{ width: 53, height: 1, backgroundColor: "#86BA86" }} />
+                    <span className="mt-[2px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 16, lineHeight: "21px" }}>{ev.time}</span>
                   </div>
-                  <div className="flex-1 px-4 py-3.5 flex flex-col overflow-hidden">
-                    <h3 className="leading-snug mb-1" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{ev.title}</h3>
-                    <p className="leading-relaxed mb-2 overflow-hidden" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, color: "#54432B", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{ev.description}</p>
-                    <div className="flex items-center gap-1.5 mt-auto">
-                      <i className="fi-rs-marker shrink-0" style={{ fontSize: 12, color: "#DBA33B" }} />
-                      <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{ev.location}</span>
+                  <div className="flex-1 pl-[22px] pr-[18px] pt-4 pb-[21px] flex flex-col overflow-hidden">
+                    <h3 className="mb-[6px] truncate" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>{ev.title}</h3>
+                    <p className="overflow-hidden" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" }}>{ev.description}</p>
+                    <div className="flex items-center gap-[5px] mt-auto h-[13px]">
+                      <i className="fi-rs-marker shrink-0" style={{ fontSize: 12, lineHeight: "13px", color: "#DBA33B" }} />
+                      <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "13px", color: "#54432B" }}>{ev.location}</span>
                     </div>
                   </div>
                 </div>
@@ -333,7 +333,7 @@ export default function HomePage() {
           </div>
 
           {/* Filete entre eventos y emergencia (Figma) */}
-          <div className="md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 46 }} />
+          <div className="md:hidden" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />
           <div className="hidden md:block" style={{ borderTop: "1px solid #D9D9D9", marginTop: 73, marginBottom: 72 }} />
 
           {/* Emergencia */}

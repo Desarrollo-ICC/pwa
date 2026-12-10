@@ -136,7 +136,7 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
                 <img src={b.image ?? LINK_IMG[b.content ?? ""] ?? "/images/login-bg.jpg"} alt={b.title ?? ""} className="absolute inset-0 w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
                 <div className="absolute inset-0 flex items-center justify-center px-4">
-                  <span className="text-white font-bold text-center drop-shadow-md" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 24, lineHeight: 1.1 }}>
+                  <span className="inline-flex items-end justify-center min-h-[40px] max-w-[251px] md:min-h-0 md:max-w-none md:!text-[28px] md:!leading-[37px] text-white font-bold text-center drop-shadow-md" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 24, lineHeight: "31px" }}>
                     {b.title}
                   </span>
                 </div>
@@ -276,6 +276,8 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
                     ? { scrollMarginTop: 150, borderTop: "2px solid #D7D2CB", marginTop: 26, paddingTop: 44 }
                     : { scrollMarginTop: 150 }
                 }
+                // Figma: tras el párrafo de introducción, el primer subtítulo queda a 45px (no 20)
+                className={b.block === "intro" && visibleBlocks[i + 1]?.block === "text" && visibleBlocks[i + 1]?.title ? "pb-[25px] md:pb-0" : undefined}
               >
                 <BlockView b={asSection && b.block !== "section" ? { ...b, block: "section" } : b} emergency={isEmergency} />
               </div>
@@ -402,7 +404,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (b.block === "section") {
     return (
       <div>
-        {b.title && <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className="d-h2 mb-5">{b.title}</h2>}
+        {b.title && <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className={`d-h2 ${b.content ? "mb-5" : ""}`}>{b.title}</h2>}
         {b.content && <RichText text={b.content} />}
       </div>
     );

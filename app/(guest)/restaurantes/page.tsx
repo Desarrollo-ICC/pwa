@@ -59,19 +59,19 @@ export default function RestaurantesPage() {
           </h1>
           <div className="flex flex-col items-center gap-[45px] md:gap-[42px]">
             {RESTAURANTS.map((r) => (
-              <Link key={r.href} href={r.href} className="w-full md:max-w-none">
+              <Link key={r.href} href={r.href} className="block w-full md:max-w-none">
                 <div className="relative rounded-3xl overflow-hidden shadow-md active:scale-[0.98] transition-transform card-enter w-full" style={{ height: 114 }}>
                   <img src={imgs[r.key] ?? r.defaultImg} alt={r.label} className="absolute inset-0 w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <h2 className="font-playfair text-white font-bold text-center" style={{ fontSize: 24, lineHeight: 1 }}>{r.label}</h2>
+                    <h2 className="inline-flex items-end justify-center min-h-[40px] max-w-[251px] md:min-h-0 md:max-w-none md:!text-[28px] md:!leading-[37px] font-playfair text-white font-bold text-center" style={{ fontSize: 24, lineHeight: "31px" }}>{r.label}</h2>
                   </div>
                 </div>
               </Link>
             ))}
           </div>
-          {/* Desktop (Figma): botón Volver bajo las tarjetas */}
-          <div className="hidden md:flex justify-center" style={{ marginTop: 72 }}>
+          {/* Figma: botón Volver bajo las tarjetas */}
+          <div className="flex justify-center mt-[45px] md:mt-[72px]">
             <VolverButton />
           </div>
         </div>

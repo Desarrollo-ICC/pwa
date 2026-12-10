@@ -201,6 +201,18 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   .subtab-on { font-weight: 700 !important; background: linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%) !important; box-shadow: 2px 3px 5px rgba(0,0,0,0.10); }
 }
 
+/* Hero desktop (Figma 1920): título centrado en y≈170 (hero 85–300), Volver 117×27 a 31px del borde.
+   Con Barra Superior: hero 200, título a 80 del borde superior, Volver 117×32 a 29px. */
+@media (min-width: 768px) {
+  .hero-title { bottom: auto !important; height: 171px; }
+  .hero-volver { bottom: 31px !important; }
+  .hero-volver button { height: 27px !important; }
+  .hero-h-chips { height: 200px; }
+  .hero-h-chips .hero-title { height: 161px; }
+  .hero-h-chips .hero-volver { bottom: 29px !important; }
+  .hero-h-chips .hero-volver button { height: 32px !important; }
+}
+
 /* Hero móvil (Figma 442): título centrado en y≈176, Volver 117×27 a 25px del borde.
    Páginas con barra de pestañas (Habitación, Tratamientos): hero 209, Volver 30. */
 @media (max-width: 767px) {
@@ -213,4 +225,5 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   .hero-h-chips .hero-volver { bottom: 27px !important; }
   .hero-h-chips .hero-volver button { height: 30px !important; }
 }
+
 

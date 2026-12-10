@@ -69,12 +69,12 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
           Figma: solo en cartas tipo card (Coctelería, Comida); Vinos/Destilados/Otras Bebidas no la llevan. */}
       {Object.keys(bySub).length > 1 && catItems.some(i => i.description) && (
         <div className="bg-[#215732] sticky top-[85px] md:top-[85px] z-40" style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
-          <div className="flex items-center gap-[10px] h-[56px] md:h-auto overflow-x-auto no-scrollbar px-[30px] md:py-2 md:justify-center">
+          <div className="flex items-center gap-[10px] h-[56px] md:h-[65px] overflow-x-auto no-scrollbar px-[30px] md:justify-center">
             {Object.keys(bySub).map(sub => (
               <button
                 key={sub}
                 onClick={() => { setActiveSub(sub); document.getElementById(`sub-${slugifyCat(sub)}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                className={`subtab shrink-0 w-[105px] h-[43px] md:w-auto rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${activeSub === sub ? "subtab-on font-medium" : "font-normal"}`}
+                className={`subtab shrink-0 w-[105px] h-[43px] md:w-[120px] rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${activeSub === sub ? "subtab-on font-medium" : "font-normal"}`}
                 style={{ background: activeSub === sub ? "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" : undefined }}
               >
                 {sub}
@@ -103,11 +103,11 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
         {/* Buffet: temática del día o "No Disponible" */}
         {isBuffet && buffet && (buffet.themes.length > 0 ? (
           <>
-            <h2 className="d-h2 text-center" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{buffet.title}</h2>
+            <h2 className="d-h2 text-center md:-mb-[30px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{buffet.title}</h2>
             {buffet.themes.map(t => (
               <div key={t.id} className="d-card md:!rounded-[10px] overflow-hidden bg-[#F3ECE4] shadow-md" style={{ borderRadius: 24 }}>
                 {t.image && <img src={t.image} alt={t.title} className="w-full object-cover h-[245px] md:h-[420px]" />}
-                <p className="d-row-label md:!px-[15px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: "31px", color: "#3F2012", padding: "9px 21px 16px" }}>{t.title}</p>
+                <p className="d-row-label md:!px-[15px] md:!pt-[14px] md:!pb-[10px] md:!leading-[36px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: "31px", color: "#3F2012", padding: "9px 21px 16px" }}>{t.title}</p>
               </div>
             ))}
           </>
@@ -124,7 +124,7 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
           return (
             <div key={sub} id={`sub-${slugifyCat(sub)}`} style={{ scrollMarginTop: 150 }}>
               {/* Filete entre subcategorías (Ajustes 11.08) */}
-              {subIdx > 0 && cardStyle && <div className="mx-4 mb-5 md:hidden" style={{ borderTop: "2px solid #D7D2CB" }} />}
+              {subIdx > 0 && cardStyle && <div className="mt-[26px] mb-[44px] md:hidden" style={{ borderTop: "2px solid #D7D2CB" }} />}
               {cardStyle ? (
                 <>
                   {(sub !== "General" || Object.keys(bySub).length > 1) && <h3 className="d-h1 md:!mb-[30px] md:!mt-0 font-playfair font-bold text-[#54432B] text-[32px] leading-[42px] text-center mb-5">{sub}</h3>}
@@ -134,11 +134,11 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
                 </>
               ) : (
                 /* Figma: el título (Pisco, Whisky…) va DENTRO de la card, alineado a la izquierda */
-                <div className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 flex flex-col">
-                  <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }} className="d-label">{sub}</h3>
+                <div className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 md:pt-[11px] flex flex-col">
+                  <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 9 }} className="d-label md:!leading-[31px] md:!mb-[6px]">{sub}</h3>
                   <div className="flex flex-col">
                     {subItems.map(item => (
-                      <div key={item.id} className="d-list-row flex justify-between items-center gap-3 min-h-[30px] pt-[5px] pb-1" style={{ borderTop: "1px solid #D7D2CB" }}>
+                      <div key={item.id} className="d-list-row flex justify-between items-center gap-3 min-h-[30px] pt-1 pb-[5px]" style={{ borderTop: "1px solid #D7D2CB" }}>
                         <p className="flex-1" style={{ fontFamily: "Cooper Hewitt, sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>{item.name}</p>
                         {item.price && (
                           <span className="shrink-0" style={{ fontFamily: "Cooper Hewitt, sans-serif", fontWeight: 400, fontSize: 15, lineHeight: "20px", color: "#DBA33B" }}>{item.price}</span>
@@ -162,17 +162,19 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
 // descripción Cooper Hewitt 16, filete #D7D2CB y precio dorado 15 alineado a la derecha)
 function DrinkCard({ item }: { item: Item }) {
   return (
-    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 7px" }}>
-      <h4 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>{item.name}</h4>
+    <div className="shadow-sm md:!pt-[9px]" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 7px" }}>
+      <h4 className="d-label md:!leading-[28px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>{item.name}</h4>
       {item.description && (
-        <p className="d-body mt-[5px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 42 }}>
+        <p className="d-body mt-[5px] md:mt-2 md:!min-h-[46px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 42 }}>
           {item.description}
+          {/* Figma: la descripción reserva siempre una línea en blanco antes del filete */}
+          <br />&nbsp;
         </p>
       )}
       {item.price && (
         <>
           <div style={{ borderTop: "1px solid #D7D2CB" }} />
-          <p className="text-right mt-[7px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#DBA33B" }}>{item.price}</p>
+          <p className="text-right mt-[7px] md:mt-[9px] md:!leading-[22px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#DBA33B" }}>{item.price}</p>
         </>
       )}
     </div>
