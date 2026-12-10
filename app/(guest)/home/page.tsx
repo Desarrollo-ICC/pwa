@@ -227,18 +227,18 @@ export default function HomePage() {
       {/* Content */}
       <div className="mt-[45px] md:mt-[72px] pb-24 md:pb-12">
         <div className="px-[30px] md:px-0 md:max-w-[800px] md:mx-auto">
-          <p className="font-playfair text-[#54432B] text-[32px] leading-[42px] md:text-[44px] md:leading-[57px] font-bold text-center mb-10 md:mb-[49px] -mx-[2px] md:mx-0">
+          <p className="font-playfair text-[#54432B] text-[min(32px,calc((100vw-60px)*0.0838))] leading-[min(42px,calc((100vw-60px)*0.11))] md:text-[44px] md:leading-[57px] font-bold text-center mb-10 md:mb-[49px] -mx-[2px] md:mx-0">
             {(ui["Título bienvenida"] ?? "Encuentra toda la información\nque necesites aquí").split("\n").map((l, i, arr) => (<span key={i}>{l}{i < arr.length - 1 && <br />}</span>))}
           </p>
 
           {/* Quick links grid — 5 items, 3+2 on mobile, all in one row on desktop */}
           {/* Grilla 3×2 alineada al ancho del contenedor (Figma: mismo ancho que la card de alertas, gap 20) */}
-          <div className="grid grid-cols-3 md:flex md:flex-wrap md:justify-center md:max-w-[660px] md:mx-auto gap-x-5 gap-y-[15px] md:gap-5 mb-5 md:mb-0">
+          <div className="grid grid-cols-3 md:flex md:flex-wrap md:justify-center md:max-w-[660px] md:mx-auto gap-x-[min(20px,4.52vw)] gap-y-[min(15px,3.4vw)] md:gap-5 mb-5 md:mb-0">
             {quickLinks.map((link) => (
               <Link key={link.href} href={link.href} className="block md:w-[145px]">
-                <div className="rounded-2xl md:rounded-[12px] flex flex-col items-center gap-[10px] pt-[9px] md:gap-[13px] md:pt-[10px] active:scale-95 transition-transform justify-center w-full aspect-square" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
-                  <i className={`${link.iconClass} text-white text-[38px] h-[38px] leading-[38px] md:text-[48px] md:h-[48px] md:leading-[48px]`} />
-                  <span className="text-white text-center px-1 text-[14px] leading-[18px] md:text-[20px] md:leading-[23px] md:max-w-[125px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, color: "#FFFBF3" }}>{link.label}</span>
+                <div className="rounded-2xl md:rounded-[12px] flex flex-col items-center gap-[min(10px,2.26vw)] pt-[min(9px,2.04vw)] md:gap-[13px] md:pt-[10px] active:scale-95 transition-transform justify-center w-full aspect-square overflow-hidden" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
+                  <i className={`${link.iconClass} text-white text-[min(38px,8.6vw)] h-[min(38px,8.6vw)] leading-[min(38px,8.6vw)] md:text-[48px] md:h-[48px] md:leading-[48px]`} />
+                  <span className="text-white text-center px-[min(4px,0.9vw)] text-[min(14px,3.17vw)] leading-[min(18px,4.07vw)] md:text-[20px] md:leading-[23px] md:max-w-[125px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, color: "#FFFBF3" }}>{link.label}</span>
                 </div>
               </Link>
             ))}
