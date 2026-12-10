@@ -34,7 +34,7 @@ const BLANK_AFTER_TITLE = new Set(["caja", "minibar", "room_service", "almohadas
 
 function SectionTitle({ children, blank }: { children: React.ReactNode; blank?: boolean }) {
   return (
-    <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className={`d-h2 ${blank ? "mb-[42px] md:mb-5" : "mb-5"}`}>
+    <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className={`d-h2 ${blank ? "mb-[42px] md:mb-[47px]" : "mb-5 md:mb-[30px]"}`}>
       {children}
     </h2>
   );
@@ -109,8 +109,8 @@ export default function HabitacionPage() {
           <section
             key={sec.key}
             ref={el => { sectionRefs.current[sec.key] = el; }}
-            // Figma: filete 2px #D7D2CB con 46px arriba y 44px abajo (desktop: 1px #D9D9D9, 50/50)
-            className={idx > 0 ? "mt-[46px] pt-[44px] md:mt-[50px] md:pt-[50px] md:!border-t md:!border-[#D9D9D9]" : ""}
+            // Figma: filete 2px #D7D2CB con 46px arriba y 44px abajo (desktop: 1px #D9D9D9, 72/72)
+            className={idx > 0 ? "mt-[46px] pt-[44px] md:mt-[72px] md:pt-[72px] md:!border-t md:!border-[#D9D9D9]" : ""}
             style={idx > 0 ? { borderTop: "2px solid #D7D2CB", scrollMarginTop: 150 } : { scrollMarginTop: 150 }}
           >
             <SectionBody
@@ -173,14 +173,14 @@ function SectionBody({ secKey, label, rows, openLav, setOpenLav }: {
     <>
       <SectionTitle blank={BLANK_AFTER_TITLE.has(secKey)}>{label}</SectionTitle>
       {intro && (
-        <div className={rest.length > 0 ? "mb-5" : ""}><RichText text={intro.content} /></div>
+        <div className={rest.length > 0 ? "mb-5 md:mb-[30px] md:[&_.d-body]:!text-[16px] md:[&_.d-body]:!leading-[21px]" : ""}><RichText text={intro.content} /></div>
       )}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 md:gap-[30px]">
         {rest.map(item => (
           <div key={item.id}>
             {/* "Nota" = párrafo de cierre sin título (Figma) */}
             {item.title && item.title.trim() !== "Nota" && (
-              <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-1">
+              <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-1 md:!leading-[41px] md:!mb-0">
                 {item.title}
               </h3>
             )}

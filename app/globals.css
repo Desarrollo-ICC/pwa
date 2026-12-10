@@ -189,7 +189,7 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   .d-row-label  { font-size: 28px !important; }
   .d-price      { font-size: 16px !important; font-weight: 500 !important; }
   .d-list-row   { padding-top: 0 !important; padding-bottom: 0 !important; height: 36px; align-items: center !important; }
-  .d-list-row > * { font-size: 18px !important; line-height: 36px !important; }
+  .d-list-row > *, .d-list-row > div > p:first-child { font-size: 18px !important; line-height: 36px !important; }
   .d-rule       { margin-top: 50px !important; margin-bottom: 50px !important; border-top-width: 1px !important; border-top-color: #D9D9D9 !important; }
   .d-pt         { padding-top: 50px !important; }
   .d-card       { border-radius: 12px !important; }
@@ -236,3 +236,11 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
 
 /* Las negritas no deben agrandar la línea (Figma: interlineado fijo) */
 p > strong, li > strong { line-height: 0; }
+
+/* Muffin Café en escritorio (Figma 943:13531): hero de 350 (85–350), logo centrado en y≈184, Volver 117×32 */
+@media (min-width: 768px) {
+  .hero-tall { height: 265px !important; }
+  .hero-tall .hero-logo { padding-bottom: 67px !important; }
+  .hero-tall .hero-volver { bottom: 36px !important; }
+  .hero-tall .hero-volver button { height: 32px !important; }
+}

@@ -122,14 +122,14 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
           // listas simples (vinos, destilados) → filas nombre/precio dorado
           const cardStyle = subItems.some(i => i.description);
           return (
-            <div key={sub} id={`sub-${slugifyCat(sub)}`} style={{ scrollMarginTop: 150 }}>
+            <div key={sub} id={`sub-${slugifyCat(sub)}`} className={subIdx > 0 && cardStyle ? "md:mt-[51px]" : ""} style={{ scrollMarginTop: 150 }}>
               {/* Filete entre subcategorías (Ajustes 11.08) */}
               {subIdx > 0 && cardStyle && <div className="mt-[26px] mb-[44px] md:hidden" style={{ borderTop: "2px solid #D7D2CB" }} />}
               {cardStyle ? (
                 <>
                   {(sub !== "General" || Object.keys(bySub).length > 1) && <h3 className="d-h1 md:!mb-[30px] md:!mt-0 font-playfair font-bold text-[#54432B] text-[32px] leading-[42px] text-center mb-5">{sub}</h3>}
-                  <div className="flex flex-col gap-5 md:gap-[30px]">
-                    {subItems.map(item => <DrinkCard key={item.id} item={item} />)}
+                  <div className={`flex flex-col gap-5 ${categoria === "carta" ? "md:gap-[50px]" : "md:gap-[30px]"}`}>
+                    {subItems.map(item => <DrinkCard key={item.id} item={item} tight={categoria === "carta"} />)}
                   </div>
                 </>
               ) : (
@@ -160,12 +160,13 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
 
 // Card de trago/plato (Figma nov. 2026: sin desplegable — bg #F3ECE4 r12, título Poltawski Bold 20,
 // descripción Cooper Hewitt 16, filete #D7D2CB y precio dorado 15 alineado a la derecha)
-function DrinkCard({ item }: { item: Item }) {
+// `tight`: la Carta de escritorio del Figma usa cards de 150 (3px menos) separadas por 50
+function DrinkCard({ item, tight }: { item: Item; tight?: boolean }) {
   return (
-    <div className="shadow-sm md:!pt-[9px]" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 7px" }}>
+    <div className={`shadow-sm md:!pt-[9px] ${tight ? "md:!pb-[6px]" : ""}`} style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 7px" }}>
       <h4 className="d-label md:!leading-[28px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>{item.name}</h4>
       {item.description && (
-        <p className="d-body mt-[5px] md:mt-2 md:!min-h-[46px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 42 }}>
+        <p className={`d-body mt-[5px] md:mt-2 md:!min-h-[46px] ${tight ? "md:-mb-[2px]" : ""}`} style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 42 }}>
           {item.description}
           {/* Figma: la descripción reserva siempre una línea en blanco antes del filete */}
           <br />&nbsp;

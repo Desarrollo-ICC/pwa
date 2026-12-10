@@ -50,10 +50,10 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
     <div className="min-h-svh bg-[#FFFBF3]">
 
       {/* Hero — logo del restaurante en vez del título (Figma nov. 2026) */}
-      <div className="hero-h relative overflow-hidden shadow-lg" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+      <div className={`hero-h ${restaurant === "muffin" ? "hero-tall" : ""} relative overflow-hidden shadow-lg`} style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src={cfg.image} alt={cfg.label} />
         <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute inset-0 flex items-center justify-center px-8" style={{ paddingBottom: 30 }}>
+        <div className="hero-logo absolute inset-0 flex items-center justify-center px-8" style={{ paddingBottom: 30 }}>
           <h1 className="sr-only">{cfg.label}</h1>
           <img src={cfg.logo} alt={cfg.label} className="md:hidden" style={{ width: cfg.logoWidth, maxWidth: "100%", filter: "brightness(0) invert(1)" }} />
           <img src={cfg.logo} alt="" aria-hidden className="hidden md:block" style={{ width: cfg.logoWidthDesktop, maxWidth: "100%", filter: "brightness(0) invert(1)" }} />
@@ -140,8 +140,8 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
 // Grupo de carta (Figma nov. 2026: lista abierta, sin desplegable; filas de 30px)
 function MenuGroupCard({ title, items }: { title: string; items: Item[] }) {
   return (
-    <div className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 flex flex-col">
-      <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{title}</h3>
+    <div className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2 md:pt-[11px] flex flex-col">
+      <h3 className="d-label md:!leading-[31px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{title}</h3>
       {(
         <div className="flex flex-col">
           {items.map(item => (
