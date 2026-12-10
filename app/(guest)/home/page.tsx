@@ -227,7 +227,7 @@ export default function HomePage() {
       {/* Content */}
       <div className="mt-[45px] md:mt-[72px] pb-24 md:pb-12">
         <div className="px-[30px] md:px-0 md:max-w-[800px] md:mx-auto">
-          <p className="font-playfair text-[#3D2B1F] md:text-[#54432B] text-[32px] leading-[42px] md:text-[44px] md:leading-[57px] font-bold text-center mb-10 md:mb-[49px] -mx-[2px] md:mx-0">
+          <p className="font-playfair text-[#54432B] text-[32px] leading-[42px] md:text-[44px] md:leading-[57px] font-bold text-center mb-10 md:mb-[49px] -mx-[2px] md:mx-0">
             {(ui["Título bienvenida"] ?? "Encuentra toda la información\nque necesites aquí").split("\n").map((l, i, arr) => (<span key={i}>{l}{i < arr.length - 1 && <br />}</span>))}
           </p>
 
@@ -304,7 +304,7 @@ export default function HomePage() {
         <div className="md:max-w-[800px] md:mx-auto px-[30px] md:px-0">
           {/* Próximos eventos */}
           <div>
-            <p className="text-[#3D2B1F] md:text-[#54432B] text-center mb-[21px] md:mb-[45px] text-[32px] md:text-[44px] leading-[41px] md:leading-[57px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700 }}>
+            <p className="text-[#54432B] text-center mb-[21px] md:mb-[45px] text-[32px] md:text-[44px] leading-[41px] md:leading-[57px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700 }}>
               {ui["Título eventos"] ?? "Próximos Eventos"}
             </p>
             <div className="flex flex-col gap-[45px] md:grid md:grid-cols-2 md:gap-5">

@@ -7,15 +7,15 @@ import postgres from 'postgres';
 
 const LOCAL_URL = process.env.LOCAL_DATABASE_URL ?? 'postgresql://ravenswood:ravenswood_secret@localhost:5436/hoteltermas';
 
-// Tablas de contenido a reemplazar. `alerts` se vacía pero NO se copia
-// (la alerta local es de demostración; las reales se crean desde el admin).
+// Tablas de contenido a reemplazar.
 const COPY_TABLES = [
   'spa_services', 'spa_schedules', 'gym_classes',
   'restaurant_items', 'restaurant_schedules',
   'activities', 'family_programs',
   'room_products', 'room_info',
-  'events', 'info_pages',
+  'info_pages',
 ];
+// `events` y `alerts` NO se tocan: los locales son de demostración; los reales los crea el hotel en el admin.
 
 async function main() {
   const target = process.env.DATABASE_URL ?? '';
@@ -26,13 +26,13 @@ async function main() {
   const local = postgres(LOCAL_URL, { ssl: false });
   const prod = postgres(target, { ssl: 'require' });
 
-  for (const t of ['alerts', ...COPY_TABLES]) {
+  for (const t of COPY_TABLES) {
     const [{ count }] = await prod.unsafe(`SELECT count(*)::int AS count FROM ${t}`);
     console.log(`prod ${t}: ${count} filas antes`);
   }
 
   // vaciar contenido en destino
-  await prod.unsafe(`TRUNCATE alerts, ${COPY_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
+  await prod.unsafe(`TRUNCATE ${COPY_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
   console.log('— tablas de contenido vaciadas en destino —');
 
   for (const t of COPY_TABLES) {

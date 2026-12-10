@@ -297,10 +297,10 @@ async function main() {
     if (m && !g.title) await db.update(T).set({ title: m[1], content: m[2] }).where(eq(T.id, g.id));
   }
 
-  // Guardería: normas 2, 5 y 6 con viñetas y 3 en un solo párrafo, como el Figma
+  // Guardería: normas 2, 5 y 6 con viñetas y 3 en dos líneas, como el Figma
   const GUARD: Record<string, string> = {
     '2. Ingreso y retiro': '- Siempre con un adulto responsable. Se debe firmar ingreso y entregar información actualizada (salud, alergias, contacto).\n- Mantener teléfono disponible ante emergencias. Ante cualquier situación, el equipo contactará al adulto registrado.',
-    '3. Bienestar': 'La permanencia debe ser voluntaria. No se permite consumo de alimentos dentro del recinto.',
+    '3. Bienestar': 'La permanencia debe ser voluntaria.\nNo se permite consumo de alimentos dentro del recinto.', // el Figma lo parte en dos líneas
     '5. Uso de espacios y materiales': '- Juguetes permanecen en la guardería (solo se llevan manualidades).\n- Espacios y mobiliario son de uso preferente de los niños/as.\n- Adultos pueden acompañar en zonas habilitadas.',
     '6. Convivencia': '- Caminar dentro del espacio y jugar de forma respetuosa.\n- Cuidar y ordenar materiales.\n- Respetar a otros niños/as, especialmente a los más pequeños.\n- Usar juegos y estructuras de forma segura.',
   };

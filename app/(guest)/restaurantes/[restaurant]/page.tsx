@@ -58,7 +58,7 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
           <img src={cfg.logo} alt={cfg.label} className="md:hidden" style={{ width: cfg.logoWidth, maxWidth: "100%", filter: "brightness(0) invert(1)" }} />
           <img src={cfg.logo} alt="" aria-hidden className="hidden md:block" style={{ width: cfg.logoWidthDesktop, maxWidth: "100%", filter: "brightness(0) invert(1)" }} />
         </div>
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton />
         </div>
       </div>

@@ -83,29 +83,36 @@ function bulletIcon(text: string): string {
   return "fi-ts-check-circle";
 }
 
-function ActivityCard({ activity, catImage, notaRecepcion = "Para más información, acércate al mesón de recepción" }: { activity: Activity; catImage: string; notaRecepcion?: string }) {
+// Card de actividad (Figma 442): 335 de ancho, r24, sombra 2/3/5 10%, imagen 245.
+// Alturas del Figma: 546 (card completa), 477 (clubs de Niños) y 301 (solo imagen + título, "Otras Actividades").
+// Separación título→descripción según el componente de cada categoría en el Figma (por defecto 7)
+const CAT_DESC_GAP: Record<string, number> = { "Niños": 2, "Deportes de Nieve": 2, "Bienestar y Talleres Indoor": 9 };
+
+function ActivityCard({ activity, catImage, minH = 546 }: { activity: Activity; catImage: string; minH?: number }) {
   const bullets = extractBullets(activity.description);
   const imgSrc = activity.image ?? catImage;
+  const desc = shortDesc(activity.description);
+  const titleOnly = !desc && bullets.length === 0;
 
   return (
-    <div className="shrink-0 w-[335px] min-h-[546px] bg-[#F3ECE4] rounded-[24px] overflow-hidden shadow-sm snap-start">
+    <div className="shrink-0 w-[335px] bg-[#F3ECE4] rounded-[24px] overflow-hidden snap-start" style={{ minHeight: titleOnly ? 301 : minH, boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
       <div className="relative h-[245px] w-full bg-gray-200">
         <img src={imgSrc} alt={activity.name} className="absolute inset-0 w-full h-full object-cover" />
-        {activity.price && (
-          <div className="absolute top-3 right-3 bg-white/90 rounded-full px-3 py-1 text-[12px] font-semibold text-[#1B4332]">
-            {activity.price}
-          </div>
-        )}
       </div>
       <div className="px-[18px] pt-[9px] pb-4">
-        <h3 className="font-playfair font-bold text-[#3F2012] text-[24px] leading-[31px] mb-[7px]">
-          {activity.name}
-        </h3>
-        <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 400, fontSize: 16, lineHeight: "21px", color: "#3F2012", minHeight: 105 }}>
-          {shortDesc(activity.description)}
-        </p>
+        {/* Figma: título + descripción ocupan un alto fijo — el filete dorado queda siempre a 406px del borde superior */}
+        <div style={{ minHeight: titleOnly ? undefined : 143 }}>
+          <h3 className="font-playfair font-bold text-[#3F2012] text-[24px] leading-[31px]" style={{ marginBottom: titleOnly ? 0 : CAT_DESC_GAP[activity.category] ?? 7 }}>
+            {activity.name}
+          </h3>
+          {!titleOnly && (
+            <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 400, fontSize: 16, lineHeight: "21px", color: "#3F2012" }}>
+              {desc}
+            </p>
+          )}
+        </div>
         {/* Divisor bajo la descripción — dorado como los íconos (Figma) */}
-        <div className="mt-[9px] mb-[7px]" style={{ borderTop: "1px solid #DBA33B" }} />
+        {!titleOnly && <div className="mt-[9px] mb-[7px]" style={{ borderTop: "1px solid #DBA33B" }} />}
         {bullets.length > 0 && (
           <ul className="flex flex-col gap-[7px]">
             {bullets.map((b, i) => (
@@ -268,7 +275,7 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
   );
 }
 
-function ActivitySlider({ activities, catImage, notaRecepcion }: { activities: Activity[]; catImage: string; notaRecepcion?: string }) {
+function ActivitySlider({ activities, catImage, minH }: { activities: Activity[]; catImage: string; minH?: number }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   function scroll(dir: "left" | "right") {
@@ -298,12 +305,12 @@ function ActivitySlider({ activities, catImage, notaRecepcion }: { activities: A
 
       <div
         ref={scrollRef}
-        className="flex overflow-x-auto no-scrollbar gap-[47px] md:gap-4 px-[30px] md:px-[9%] pb-4 md:py-4"
+        className="flex overflow-x-auto no-scrollbar gap-[47px] md:gap-4 px-[30px] md:px-[9%] pb-4 md:py-4 items-start"
         style={{ scrollSnapType: "x mandatory", scrollPaddingLeft: 30 }}
       >
         {activities.map((a) => (
           <div key={a.id} data-card>
-            <ActivityCard activity={a} catImage={catImage} />
+            <ActivityCard activity={a} catImage={catImage} minH={minH} />
           </div>
         ))}
       </div>
@@ -320,7 +327,9 @@ export default function ActividadesPage() {
   const [openedFromLink, setOpenedFromLink] = useState(false);
   // Lee ?cat= sin useSearchParams (evita requerir un boundary de Suspense en el build)
   useEffect(() => {
-    const cat = new URLSearchParams(window.location.search).get("cat");
+    const qs = new URLSearchParams(window.location.search);
+    const cat = qs.get("cat");
+    if (qs.get("season") === "invierno") setSeason("invierno");
     if (cat) {
       setSelectedCat(cat);
       setOpenedFromLink(true);
@@ -372,6 +381,19 @@ export default function ActividadesPage() {
   }, []);
 
   const uiText = (key: string, fallback: string) => ui[key]?.content ?? fallback;
+  // Intro de categoría/sección (Figma): texto 16/21 → filete dorado → nota 15 con calendario → filete 2px (46/44)
+  const catIntro = (text: string, withRule: boolean, second = false) => (
+    <>
+      {/* Figma: el texto lleva una línea en blanco (21px) antes del filete dorado */}
+      <p className={`d-body ${second ? "mb-3" : "mb-[21px]"} md:mb-0`} style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>{text}</p>
+      <div className="md:mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
+      <div className="flex items-start gap-[9px] mt-[6px]">
+        <i className="fi-rs-calendar shrink-0" style={{ fontSize: 14, color: "#DBA33B", lineHeight: "20px" }} />
+        <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>{ui["Aviso actividades no disponibles"]?.content || uiText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
+      </div>
+      {withRule ? <div style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} /> : second ? <div className="h-[45px] md:h-6" /> : null}
+    </>
+  );
   // Interruptor (ui-actividades → "Aviso actividades no disponibles" activo):
   // las categorías muestran solo la descripción y el aviso, sin las cards de actividades.
   const actsOffMsg = uiText("Aviso actividades no disponibles", "");
@@ -466,7 +488,7 @@ export default function ActividadesPage() {
                     <img src={getCatImg(cat)} alt={cat} className="absolute inset-0 w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="font-playfair font-bold text-center" style={{ fontSize: 24, lineHeight: 1, color: 'white' }}>{cat}</span>
+                      <span className="font-playfair font-bold text-center" style={{ fontSize: 24, lineHeight: "31px", color: '#F3ECE4' }}>{cat}</span>
                     </div>
                   </button>
                 ))}
@@ -503,75 +525,56 @@ export default function ActividadesPage() {
               {(actsOff || selectedCat !== "Otras Actividades") && (actsOff || CAT_INTROS[selectedCat] || ui[`Intro — ${selectedCat}`]) && (
                 /* Figma móvil: intro 16/21 en y365 → filete dorado → nota 15 con calendario → filete 2px a 46 */
                 <div className="px-[30px] pt-[45px] md:pt-4 md:mx-4">
-                  <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>{uiText(`Intro — ${selectedCat}`, CAT_INTROS[selectedCat] ?? "")}</p>
-                  <div className="md:mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
-                  <div className="flex items-start gap-[9px] mt-[6px]">
-                    <i className="fi-rs-calendar shrink-0" style={{ fontSize: 14, color: "#DBA33B", lineHeight: "20px" }} />
-                    <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>{actsOffMsg || uiText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
-                  </div>
-                  {!actsOff && <div style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />}
+                  {catIntro(uiText(`Intro — ${selectedCat}`, CAT_INTROS[selectedCat] ?? ""), !actsOff)}
                 </div>
               )}
               {actsOff ? null : catActivities.length === 0 ? (
                 <p className="text-[#9B9280] text-center py-10 text-[14px] px-4">Próximamente actividades disponibles</p>
               ) : isOtras ? (
-                /* Figma "PWA- Otras Actividades": título 32 centrado → intro izq → divisor
-                   dorado + nota mesón → cards; filete 2px entre las dos secciones */
+                /* Figma "PWA- Otras Actividades": título 32/42 centrado (y365) → intro → filete dorado + nota →
+                   filete 2px → cards solo título (301); filete 2px a 46 entre las dos secciones */
                 <>
-                  {freeActs.length > 0 && (
-                    <>
-                      <h3 className="d-h2 font-playfair font-bold text-center px-4 mt-4" style={{ fontSize: 32, lineHeight: 1.1, color: '#54432B' }}>Actividades Gratuitas</h3>
-                      <div className="px-5 pt-3 pb-2 mx-4">
-                        <p className="text-[#3D2B1F] text-[14px] leading-relaxed">{uiText("Actividades Gratuitas", "Acceso a espacios deportivos y recreativos en las dependencias del hotel.")}</p>
-                        <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
-                        <div className="flex items-start gap-2 mt-2.5">
-                          <i className="fi-rs-calendar shrink-0" style={{ fontSize: 12, color: "#DBA33B", marginTop: 2 }} />
-                          <p className="text-[#9B9280] text-[12px]">{uiText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
-                        </div>
+                  {[
+                    { acts: freeActs, title: "Actividades Gratuitas", key: "Actividades Gratuitas", fb: "Acceso a espacios deportivos y recreativos en las dependencias del hotel." },
+                    { acts: paidActs, title: "Actividades con Costo Extra", key: "Actividades con Costo Extra", fb: "Experiencias para explorar el entorno." },
+                  ].filter(x => x.acts.length > 0).map((x, idx) => (
+                    <div key={x.key}>
+                      {idx > 0 && <div className="d-rule mx-[30px]" style={{ borderTop: "2px solid #D7D2CB", marginTop: 30, marginBottom: 44 }} />}
+                      <div className={`px-[30px] md:mx-4 ${idx === 0 ? "pt-[45px] md:pt-4" : ""}`}>
+                        <h3 className="d-h2 font-playfair font-bold text-center mx-auto mb-[42px] md:mb-4" style={{ fontSize: 32, lineHeight: "42px", color: "#54432B", textWrap: "balance" }}>{x.title}</h3>
+                        {/* Figma: la segunda sección no lleva filete 2px antes de las cards */}
+                        {catIntro(uiText(x.key, x.fb), idx === 0, idx > 0)}
                       </div>
-                      <ActivitySlider activities={freeActs} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
-                    </>
-                  )}
-                  {paidActs.length > 0 && (
-                    <>
-                      <div className="d-rule mx-8 mt-8 mb-8" style={{ borderTop: "2px solid #D7D2CB" }} />
-                      <h3 className="d-h2 font-playfair font-bold text-center px-4" style={{ fontSize: 32, lineHeight: 1.1, color: '#54432B' }}>Actividades con Costo Extra</h3>
-                      <div className="px-5 pt-3 pb-2 mx-4">
-                        <p className="text-[#3D2B1F] text-[14px] leading-relaxed">{uiText("Actividades con Costo Extra", "Experiencias para explorar el entorno.")}</p>
-                        <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
-                        <div className="flex items-start gap-2 mt-2.5">
-                          <i className="fi-rs-calendar shrink-0" style={{ fontSize: 12, color: "#DBA33B", marginTop: 2 }} />
-                          <p className="text-[#9B9280] text-[12px]">{uiText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
-                        </div>
-                      </div>
-                      <ActivitySlider activities={paidActs} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
-                    </>
-                  )}
+                      <ActivitySlider activities={x.acts} catImage={getCatImg(selectedCat)} />
+                    </div>
+                  ))}
                 </>
               ) : selectedCat === "Niños" ? (
+                /* Figma "PWA- Niños": título 32/42 (2 líneas) → cards 546; filete 2px a 46 → "Actividades" → cards 477 */
                 <>
                   {catActivities.length > 0 && (
                     <>
-                      <h3 className="d-h2 font-playfair font-bold text-center px-4 mt-4 mb-1" style={{ fontSize: 32, lineHeight: 1, color: '#54432B' }}>{uiText("Título Niños temporada", "Actividades de Temporada")}</h3>
-                      <ActivitySlider activities={catActivities} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
+                      <h3 className="d-h2 font-playfair font-bold text-center mx-auto px-[30px] mb-[21px] md:mb-2" style={{ fontSize: 32, lineHeight: "42px", color: "#54432B", maxWidth: 340 }}>{uiText("Título Niños temporada", "Actividades de Temporada")}</h3>
+                      <ActivitySlider activities={catActivities} catImage={getCatImg(selectedCat)} />
                     </>
                   )}
                   {clubs.length > 0 && (
                     <>
-                      <h3 className="d-h2 font-playfair font-bold text-center px-4 mt-4 mb-1" style={{ fontSize: 32, lineHeight: 1, color: '#54432B' }}>{uiText("Título Niños clubs", "Actividades")}</h3>
-                      <ActivitySlider activities={clubs} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
+                      {catActivities.length > 0 && <div className="d-rule mx-[30px]" style={{ borderTop: "2px solid #D7D2CB", marginTop: 30, marginBottom: 44 }} />}
+                      <h3 className="d-h2 font-playfair font-bold text-center px-[30px] mb-[17px] md:mb-2" style={{ fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{uiText("Título Niños clubs", "Actividades")}</h3>
+                      <ActivitySlider activities={clubs} catImage={getCatImg(selectedCat)} minH={477} />
                     </>
                   )}
                 </>
               ) : (
-                <ActivitySlider activities={catActivities} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
+                <ActivitySlider activities={catActivities} catImage={getCatImg(selectedCat)} />
               )}
             </div>
 
             {/* Nota full day: en el Figma solo existe en Caminatas y Trekking */}
             {!actsOff && selectedCat === "Caminatas y Trekking" && (
-              <div className="px-5 mt-6 mb-8 text-center">
-                <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 700, fontSize: 16, lineHeight: 1, color: '#DB7C59', textAlign: 'center' }}>
+              <div className="px-[42px] mt-[29px] mb-8 text-center">
+                <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 700, fontSize: 16, lineHeight: "21px", color: '#DB7C59', textAlign: 'center' }}>
                   {uiText("Nota full day", "Las actividades full day son operadas por proveedor externo y tienen costo adicional.")}
                 </p>
               </div>

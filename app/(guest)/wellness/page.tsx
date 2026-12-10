@@ -64,7 +64,7 @@ export default function WellnessPage() {
                   <img src={s.image} alt={s.label} className="absolute inset-0 w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <h2 className="inline-flex items-end justify-center min-h-[40px] max-w-[251px] md:min-h-0 md:max-w-none md:!text-[28px] md:!leading-[37px] font-playfair text-white font-bold text-center" style={{ fontSize: 24, lineHeight: "31px" }}>{s.label}</h2>
+                    <h2 className="inline-flex items-end justify-center min-h-[40px] max-w-[251px] md:min-h-0 md:max-w-none md:!text-[28px] md:!leading-[37px] font-playfair text-[#F3ECE4] font-bold text-center" style={{ fontSize: 24, lineHeight: "31px" }}>{s.label}</h2>
                   </div>
                 </div>
               </Link>

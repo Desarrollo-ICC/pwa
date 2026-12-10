@@ -52,6 +52,36 @@ const LINK_IMG: Record<string, string> = {
   "/info/estacionamientos":         "/images/home-hero.jpg",
 };
 
+// Bloques cuyo texto usa interlineado 24px en el Figma (line-height 150%); el resto va a 21px.
+// Clave: título del bloque (o el inicio del contenido si no tiene título).
+const LOOSE: Record<string, string[]> = {
+  "recomendaciones": ["Equipamiento", "Disfruta la montaña", "Relájate después", "Vive la experiencia", "Si necesitas más"],
+  "guarderia": ["1.", "2.", "3.", "4.", "5.", "6."],
+  "check-in": ["Early Check-In", "Al Llegar", "Late Check-Out", "Al Salir"],
+  "que-empacar": ["Ropa Recomendada", "Medicamentos"],
+  "reglamento": ["1. Datos", "2. Monto", "5. Obligación", "6. Formas"],
+  "politicas-reserva": ["Late Check-out", "Formas de Pago", "Normas del Hotel", "Cambios y Cancelaciones", "Cambios de Fecha", "Programas y Servicios", "Cierre del Centro", "Traslados"],
+};
+// Títulos de sección (32px) que en el Figma llevan una línea en blanco debajo (42px en vez de 20)
+const TITLE_BLANK: Record<string, string[]> = {
+  "circuitos-hidrotermales": ["Recomendaciones", "Contraindicaciones"],
+  "piscinas": ["Reglamento"],
+};
+const hasBlank = (page: string, b: { title: string | null }) =>
+  (TITLE_BLANK[page] ?? []).some(k => (b.title ?? "").trim().startsWith(k));
+// Aire extra bajo un bloque en móvil (el Figma deja una línea en blanco al final de esos textos)
+const EXTRA_PB: Record<string, Record<string, number>> = {
+  "check-in": { "Early Check-In": 20, "Al Llegar": 20, "Late Check-Out": 20 },
+  "guarderia": { "Horarios": 21, "Reglamento": 22 },
+};
+const extraPb = (page: string, b: { title: string | null }) => {
+  const m = EXTRA_PB[page]; if (!m) return 0;
+  const k = Object.keys(m).find(k => (b.title ?? "").trim().startsWith(k));
+  return k ? m[k] : 0;
+};
+const isLoose = (page: string, b: { title: string | null; content: string | null }) =>
+  (LOOSE[page] ?? []).some(k => (b.title || b.content || "").trim().startsWith(k));
+
 // Caché en memoria por sesión: al volver a una página el hero y el contenido
 // se pintan al instante (sin flash verde) mientras se refresca en segundo plano.
 const pageCache = new Map<string, Block[]>();
@@ -136,7 +166,7 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
                 <img src={b.image ?? LINK_IMG[b.content ?? ""] ?? "/images/login-bg.jpg"} alt={b.title ?? ""} className="absolute inset-0 w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
                 <div className="absolute inset-0 flex items-center justify-center px-4">
-                  <span className="inline-flex items-end justify-center min-h-[40px] max-w-[251px] md:min-h-0 md:max-w-none md:!text-[28px] md:!leading-[37px] text-white font-bold text-center drop-shadow-md" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 24, lineHeight: "31px" }}>
+                  <span className="inline-flex items-end justify-center min-h-[40px] max-w-[251px] md:min-h-0 md:max-w-none md:!text-[28px] md:!leading-[37px] text-[#F3ECE4] font-bold text-center drop-shadow-md" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 24, lineHeight: "31px" }}>
                     {b.title}
                   </span>
                 </div>
@@ -271,15 +301,16 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
               <div
                 key={b.id}
                 id={`sec-${b.id}`}
-                style={
-                  sectionRule
+                style={{
+                  ...(sectionRule
                     ? { scrollMarginTop: 150, borderTop: "2px solid #D7D2CB", marginTop: 26, paddingTop: 44 }
-                    : { scrollMarginTop: 150 }
-                }
+                    : { scrollMarginTop: 150 }),
+                  ...(extraPb(page, b) ? { ["--xpb" as string]: `${extraPb(page, b)}px` } : {}),
+                }}
                 // Figma: tras el párrafo de introducción, el primer subtítulo queda a 45px (no 20)
-                className={b.block === "intro" && visibleBlocks[i + 1]?.block === "text" && visibleBlocks[i + 1]?.title ? "pb-[25px] md:pb-0" : undefined}
+                className={extraPb(page, b) ? "max-md:pb-[var(--xpb)]" : b.block === "intro" && ((visibleBlocks[i + 1]?.block === "text" && visibleBlocks[i + 1]?.title) || visibleBlocks[i + 1]?.block === "price") ? "pb-[25px] md:pb-0" : b.block === "note" && visibleBlocks[i - 1]?.block === "price" ? "pt-[25px] md:pt-0" : undefined}
               >
-                <BlockView b={asSection && b.block !== "section" ? { ...b, block: "section" } : b} emergency={isEmergency} />
+                <BlockView b={asSection && b.block !== "section" ? { ...b, block: "section" } : b} emergency={isEmergency} loose={isLoose(page, b)} titleBlank={hasBlank(page, b)} />
               </div>
             );
           }
@@ -292,7 +323,7 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
   );
 }
 
-function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
+function BlockView({ b, emergency, loose, titleBlank }: { b: Block; emergency: boolean; loose?: boolean; titleBlank?: boolean }) {
   const lines = (b.content ?? "").split("\n").filter(l => l.trim());
 
   // Navigation link (menu pages)
@@ -320,11 +351,11 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   // Small print
   if (b.block === "note") {
     return (
-      <p className="text-[#9B9280] text-[15px] leading-relaxed whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b.content}</p>
+      <p className="d-body text-[#54432B] text-[16px] leading-[21px] whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b.content}</p>
     );
   }
 
-  // Price table — desplegable cerrado por defecto (Ajustes 11.08)
+  // Price table — card abierta (Figma nov. 2026)
   if (b.block === "price") {
     return <PriceCard title={b.title} lines={lines} />;
   }
@@ -333,14 +364,14 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (b.block === "list") {
     return (
       <div>
-        {b.title && !b.title.endsWith("— Pasos") && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="d-label leading-[41px] -mb-[11px] md:leading-[1.15] md:mb-2">{b.title}</h3>}
+        {b.title && !b.title.endsWith("— Pasos") && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="d-label leading-[26px] mb-1 md:leading-[1.15] md:mb-2">{b.title}</h3>}
         <ul className={`flex flex-col ${lines.some(l => /·.+—/.test(l)) ? "gap-5" : "gap-2.5"}`}>
           {lines.map((l, i) => {
             const step = l.match(/^(.+?·.+?)\s+—\s+(.+)$/);
             if (step) {
               return (
                 <li key={i}>
-                  <p className="d-label leading-[41px] -mb-[11px] md:leading-[1.15] md:mb-1.5" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{step[1].replace(" · ", " | ")}</p>
+                  <p className="d-label leading-[26px] mb-1 md:leading-[1.15] md:mb-1.5" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{step[1].replace(" · ", " | ")}</p>
                   <p className="d-body text-[#54432B] text-[16px] leading-[21px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{step[2]}</p>
                 </li>
               );
@@ -404,7 +435,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (b.block === "section") {
     return (
       <div>
-        {b.title && <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className={`d-h2 ${b.content ? "mb-5" : ""}`}>{b.title}</h2>}
+        {b.title && <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className={`d-h2 ${b.content ? (titleBlank ? "mb-[42px] md:mb-5" : "mb-5") : ""}`}>{b.title}</h2>}
         {b.content && <RichText text={b.content} />}
       </div>
     );
@@ -413,39 +444,28 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   // Default: title + body
   return (
     <div>
-      {b.title && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className={`d-label leading-[41px] ${b.title.trim().endsWith(":") ? "-mb-px" : "-mb-[11px]"} md:leading-[1.15] md:mb-1.5`}>{b.title}</h3>}
-      <RichText text={b.content ?? ""} />
+      {b.title && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className={`d-label leading-[26px] ${b.title.trim().endsWith(":") ? "mb-[14px]" : "mb-1"} md:leading-[1.15] md:mb-1.5`}>{b.title}</h3>}
+      <RichText text={b.content ?? ""} loose={loose} />
     </div>
   );
 }
 
-// Card de precios desplegable (Ajustes 11.08: comienzan cerrados, muestran N productos)
+// Card de precios (Figma nov. 2026: card abierta r12 — título Poltawski Bold 20 a 8px,
+// filas de 30px con filete #D7D2CB, nombre 15 y precio dorado a la derecha)
 function PriceCard({ title, lines }: { title: string | null; lines: string[] }) {
-  const [open, setOpen] = useState(false);
-  const rows = (
-    <div className="flex flex-col divide-y divide-[#D7D2CB]">
+  const txt = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "30px" };
+  return (
+    <div className={`d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] ${title ? "pt-2" : "pt-0"} pb-[3px] flex flex-col`}>
+      {title && <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{title}</h3>}
       {lines.map((l, i) => {
         const [name, price] = l.split(/\s+—\s+/);
         return (
-          <div key={i} className="d-list-row flex justify-between items-center py-2.5">
-            <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{name}</span>
-            {price && <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#DBA33B" }}>{price}</span>}
+          <div key={i} className="flex justify-between items-start gap-3" style={{ boxShadow: title || i > 0 ? "inset 0 1px 0 #D7D2CB" : undefined }}>
+            <span className="relative top-[3px] md:top-0" style={{ ...txt, color: "#54432B" }}>{name}</span>
+            {price && <span className="relative top-[3px] md:top-0 shrink-0 text-right" style={{ ...txt, color: "#DBA33B" }}>{price}</span>}
           </div>
         );
       })}
-    </div>
-  );
-  if (!title) return <div className="d-card bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2">{rows}</div>;
-  return (
-    <div className="d-card bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2">
-      <button onClick={() => setOpen(o => !o)} className="w-full flex justify-between items-center gap-3 py-2">
-        <span className="d-label text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{title}</span>
-        <span className="flex items-center gap-2 shrink-0">
-          <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 13, color: "#9B9280" }}>{lines.length} productos</span>
-          <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"}`} style={{ fontSize: 13, color: "#B9AE9C" }} />
-        </span>
-      </button>
-      {open && rows}
     </div>
   );
 }

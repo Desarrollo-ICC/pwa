@@ -11,6 +11,7 @@ import * as S from '../lib/db/schema';
     ['restaurantItems', S.restaurantItems], ['restaurantSchedules', S.restaurantSchedules],
     ['activities', S.activities], ['familyPrograms', S.familyPrograms],
     ['roomProducts', S.roomProducts], ['roomInfo', S.roomInfo],
+    ['infoPages', S.infoPages],
     ['systemSettings', S.systemSettings], ['admins', S.admins],
   ];
   const dump: Record<string, unknown[]> = {};

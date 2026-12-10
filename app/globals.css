@@ -213,15 +213,18 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   .hero-h-chips .hero-volver button { height: 32px !important; }
 }
 
-/* Hero móvil (Figma 442): título centrado en y≈176, Volver 117×27 a 25px del borde.
+/* Hero móvil (Figma 442): título con interlineado 52 centrado en y≈185 (1 línea y160, 2 líneas y131),
+   Volver 117×27 a 25px del borde.
    Páginas con barra de pestañas (Habitación, Tratamientos): hero 209, Volver 30. */
 @media (max-width: 767px) {
-  .hero-title { bottom: auto !important; height: 182px; }
-  .hero-title h1, .hero-title h2 { line-height: 44px !important; }
+  .hero-title { bottom: auto !important; height: 200px; }
+  .hero-title h1, .hero-title h2 { line-height: 52px !important; }
   .hero-volver { bottom: 25px !important; }
   .hero-volver button { height: 27px !important; }
   .hero-h-chips { height: 209px; }
-  .hero-h-chips .hero-title { height: 142px; }
+  /* Figma: 1 línea en y175, 2 líneas en y167 (interlineado 48) → ancla superior + desplazamiento proporcional */
+  .hero-h-chips .hero-title { height: auto; align-items: flex-start !important; padding-top: 42px; }
+  .hero-h-chips .hero-title h1, .hero-h-chips .hero-title h2 { transform: translateY(-19.2%); }
   .hero-h-chips .hero-volver { bottom: 27px !important; }
   .hero-h-chips .hero-volver button { height: 30px !important; }
 }

@@ -16,7 +16,8 @@ function inline(text: string): React.ReactNode[] {
   );
 }
 
-export default function RichText({ text, className }: { text: string; className?: string }) {
+// `loose`: interlineado 24px (Figma: bloques con line-height 150%)
+export default function RichText({ text, className, loose }: { text: string; className?: string; loose?: boolean }) {
   const lines = (text ?? "").split("\n");
   const out: React.ReactNode[] = [];
   let i = 0, key = 0;
@@ -31,7 +32,7 @@ export default function RichText({ text, className }: { text: string; className?
         <ul key={key++} className="flex flex-col md:gap-1.5 md:my-1.5">
           {items.map((it, j) => (
             <li key={j} className="flex items-start gap-2.5">
-              <span className="w-1 h-1 bg-[#54432B] shrink-0 mt-[8px] md:mt-[10px] ml-[10px]" />
+              <span className={`w-1 h-1 bg-[#54432B] shrink-0 ${loose ? "mt-[10px]" : "mt-[8px]"} md:mt-[10px] ml-[10px]`} />
               <span>{inline(it)}</span>
             </li>
           ))}
@@ -52,7 +53,7 @@ export default function RichText({ text, className }: { text: string; className?
       continue;
     }
 
-    if (line.trim() === "") { out.push(<div key={key++} className="h-[21px] md:h-2" />); i++; continue; }
+    if (line.trim() === "") { out.push(<div key={key++} className={`${loose ? "h-[24px]" : "h-[21px]"} md:h-2`} />); i++; continue; }
 
     // Párrafo enumerado con letra ("A. …"): sangría francesa como el Figma
     const lettered = line.match(/^([A-Z])\.\s+(.*)$/);
@@ -72,7 +73,7 @@ export default function RichText({ text, className }: { text: string; className?
   }
 
   return (
-    <div className={`d-body ${className ?? "text-[#54432B] text-[16px] leading-[21px]"}`} style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
+    <div className={`d-body ${className ?? `text-[#54432B] text-[16px] ${loose ? "leading-[24px]" : "leading-[21px]"}`}`} style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
       {out}
     </div>
   );

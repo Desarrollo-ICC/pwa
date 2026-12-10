@@ -26,9 +26,15 @@ const NAV: { key: string; label: string }[] = [
   { key: "hidratacion",    label: "Punto de Hidratación" },
 ];
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+// Textos con interlineado 24px en el Figma (line-height 150%); el resto va a 21px
+const LOOSE_TITLES = ["Visco Gel", "Temperatura", "Ventilador", "Recomendaciones", "Retiro", "Importante"];
+
+// Secciones cuyo título lleva una línea en blanco debajo en el Figma (42px en vez de 20)
+const BLANK_AFTER_TITLE = new Set(["caja", "minibar", "room_service", "almohadas"]);
+
+function SectionTitle({ children, blank }: { children: React.ReactNode; blank?: boolean }) {
   return (
-    <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className="d-h2 mb-5">
+    <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className={`d-h2 ${blank ? "mb-[42px] md:mb-5" : "mb-5"}`}>
       {children}
     </h2>
   );
@@ -103,8 +109,9 @@ export default function HabitacionPage() {
           <section
             key={sec.key}
             ref={el => { sectionRefs.current[sec.key] = el; }}
-            className={idx > 0 ? "pt-7 mt-7" : ""}
-            style={idx > 0 ? { borderTop: "1px solid #E8DDD0", scrollMarginTop: 150 } : { scrollMarginTop: 150 }}
+            // Figma: filete 2px #D7D2CB con 46px arriba y 44px abajo (desktop: 1px #D9D9D9, 50/50)
+            className={idx > 0 ? "mt-[46px] pt-[44px] md:mt-[50px] md:pt-[50px] md:!border-t md:!border-[#D9D9D9]" : ""}
+            style={idx > 0 ? { borderTop: "2px solid #D7D2CB", scrollMarginTop: 150 } : { scrollMarginTop: 150 }}
           >
             <SectionBody
               secKey={sec.key}
@@ -164,17 +171,20 @@ function SectionBody({ secKey, label, rows, openLav, setOpenLav }: {
   const rest = rows.filter(r => r !== intro);
   return (
     <>
-      <SectionTitle>{label}</SectionTitle>
+      <SectionTitle blank={BLANK_AFTER_TITLE.has(secKey)}>{label}</SectionTitle>
       {intro && (
-        <RichText text={intro.content} className="text-[#3D2B1F] text-[14px] leading-relaxed mb-4" />
+        <div className={rest.length > 0 ? "mb-5" : ""}><RichText text={intro.content} /></div>
       )}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         {rest.map(item => (
           <div key={item.id}>
-            <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-1">
-              {item.title}
-            </h3>
-            <RichText text={item.content} />
+            {/* "Nota" = párrafo de cierre sin título (Figma) */}
+            {item.title && item.title.trim() !== "Nota" && (
+              <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-1">
+                {item.title}
+              </h3>
+            )}
+            <RichText text={item.content} loose={LOOSE_TITLES.some(t => (item.title ?? "").trim().startsWith(t))} />
           </div>
         ))}
       </div>
