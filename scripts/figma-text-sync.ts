@@ -114,9 +114,11 @@ const REPLACES: [page: string, from: string, to: string][] = [
   const r = await db.update(T).set({ content: '' }).where(and(eq(T.page, 'ui-actividades'), eq(T.title, 'Intro general'))).returning();
   console.log(`${r.length} · ui-actividades · Intro general vaciado`);
 
-  // Cómo llegar: el Figma no lleva el bloque "Seguridad en la Ruta" (queda inactivo, editable desde el admin)
-  const seg = await db.update(T).set({ active: false }).where(and(eq(T.page, 'como-llegar'), like(T.title, 'Seguridad en la Ruta%'))).returning();
-  console.log(`${seg.length} · como-llegar · Seguridad en la Ruta desactivado`);
+  // Cómo llegar (Excel de revisión, pestaña "Cómo llegar"): "Seguridad en la Ruta" se mantiene visible y el
+  // botón "Plan de Invierno" (obs. 9) abre la infografía de la SEREMI entregada en ese mismo Excel
+  await db.update(T).set({ active: true }).where(and(eq(T.page, 'como-llegar'), like(T.title, 'Seguridad en la Ruta%')));
+  const pi = await db.update(T).set({ active: true, content: '/images/plan-invierno-2026.jpg' }).where(and(eq(T.page, 'como-llegar'), eq(T.block, 'button'), eq(T.title, 'Plan de Invierno'))).returning();
+  console.log(`${pi.length} · como-llegar · botón Plan de Invierno activado`);
   // Título de cabecera de la página de políticas, como en el Figma
   await db.update(T).set({ pageTitle: 'Reglamentos & Políticas del Hotel' }).where(eq(T.page, 'reglamento'));
 

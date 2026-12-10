@@ -432,11 +432,12 @@ function BlockView({ b, emergency, loose, titleBlank, h3Mb, tight, page = "" }: 
         href={b.content ?? "#"}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center justify-center self-center text-center active:opacity-80"
+        className="flex w-fit mx-auto items-center justify-center text-center active:opacity-80"
         style={{
           minHeight: 32,
           borderRadius: 25,
           padding: "0 32px",
+          minWidth: page === "como-llegar" ? 225 : undefined,
           background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)",
           color: "#FFFBF3",
           fontFamily: "'Cooper Hewitt', sans-serif",
