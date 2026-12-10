@@ -48,13 +48,14 @@ export default function SpaTratamientosPage() {
     <div className="min-h-svh bg-[#FFFBF3]">
 
       {/* Barra Superior Wellness — bajo el header, sobre el hero (Figma) */}
-      <div className="bg-[#215732] sticky top-[85px] md:top-[68px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
-        <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 py-3 md:justify-center">
+      <div className="bg-[#215732] sticky top-[85px] md:top-[85px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
+        <div className="flex items-center gap-[10px] h-[56px] md:h-auto overflow-x-auto no-scrollbar px-[30px] md:py-3 md:justify-center">
           {categories.map(cat => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full text-[15px] transition-all whitespace-nowrap ${activeCategory === cat ? "bg-[#0E371B] text-[#FFFBF3] font-medium" : "text-white/80 hover:text-white font-normal"}`}
+              className={`shrink-0 subtab w-[105px] h-[43px] md:w-auto rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${activeCategory === cat ? "subtab-on font-medium" : "font-normal"}`}
+              style={{ background: activeCategory === cat ? "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" : undefined }}
             >
               {cat}
             </button>
@@ -63,21 +64,21 @@ export default function SpaTratamientosPage() {
       </div>
 
       {/* Hero */}
-      <div className="relative overflow-hidden shadow-lg bg-[#22382D]" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+      <div className="hero-h hero-h-chips relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src={heroImg} alt="Menú de Tratamientos" />
         <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="hero-title absolute inset-0 flex items-center justify-center">
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>{uiText("Título", "Menú de Tratamientos")}</h1>
         </div>
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton />
         </div>
       </div>
 
       {/* Contenido */}
-      <div className="px-4 py-5 pb-24 md:pb-12 flex flex-col gap-4 md:max-w-3xl md:mx-auto">
+      <div className="px-[30px] pb-24 md:pb-12 flex flex-col md:max-w-[860px] md:mx-auto" style={{ paddingTop: 45, gap: 20 }}>
         {/* Título sección */}
-        <h2 className="font-playfair text-[#3D2B1F] text-[24px] font-bold text-center mt-1">{activeCategory}</h2>
+        <h2 className="d-h2 text-center" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{activeCategory}</h2>
 
         {/* Servicios */}
         {filtered.length > 0 ? filtered.map(service => (
@@ -114,47 +115,40 @@ export default function SpaTratamientosPage() {
   );
 }
 
-// Card de tratamiento (Figma: instancia "Masaje Barro" 382×137 — bg #F3ECE4 r12,
-// título Poltawski Bold 20, desc Cooper Hewitt 16, filete #D7D2CB, chevron #D7D2CB,
-// fila inferior: $ dorado + precio 15 café (izq) | reloj dorado + duración 15 café (der))
+// Card de tratamiento (Figma nov. 2026: sin desplegable — bg #F3ECE4 r12, título Poltawski Bold 20,
+// desc Cooper Hewitt 16, y una fila por variante: reloj dorado + duración (izq) | precio dorado (der),
+// separadas por filetes #D7D2CB). "30 min - 50 min" / "$30.000 - $50.000" → dos filas.
 function TreatmentCard({ service }: { service: SpaService }) {
-  const [open, setOpen] = useState(false);
+  const split = (v: string | null) => (v ?? "").split(/\s+[-–—]\s+/).map(x => x.trim()).filter(Boolean);
+  const durations = split(service.duration);
+  const prices = split(service.price);
+  const n = Math.max(durations.length, prices.length);
+  const rows = Array.from({ length: n }, (_, i) => ({
+    duration: durations[i] ?? (durations.length === 1 ? durations[0] : ""),
+    price: prices[i] ?? (prices.length === 1 ? prices[0] : ""),
+  }));
+  const txt = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px" };
   return (
-    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "10px 16px 12px" }}>
-      <button onClick={() => setOpen(o => !o)} className="w-full flex justify-between items-center gap-3">
-        <span className="text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: 1.2, color: "#54432B" }}>
-          {service.name}
-        </span>
-        <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"} shrink-0`} style={{ fontSize: 13, color: "#D7D2CB" }} />
-      </button>
-      {open && (
-        <>
-          {service.description && (
-            <p className="mt-1" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" }}>
-              {service.description}
-            </p>
-          )}
-          {(service.price || service.duration) && (
-            <>
-              <div className="mt-2.5" style={{ borderTop: "1px solid #D7D2CB" }} />
-              <div className="flex items-center mt-2">
-                {service.price && (
-                  <div className="flex items-center gap-1.5 flex-1">
-                    <i className="fi-ts-usd-circle" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />
-                    <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{service.price}</span>
-                  </div>
-                )}
-                {service.duration && (
-                  <div className="flex items-center gap-1.5">
-                    <i className="fi-ts-clock-three" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />
-                    <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{service.duration}</span>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </>
+    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 2px" }}>
+      <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>
+        {service.name}
+      </h3>
+      {service.description && (
+        <p className="d-body mt-[5px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 63 }}>
+          {service.description}
+        </p>
       )}
+      <div>
+        {rows.map((r, i) => (
+          <div key={i} className="flex items-center justify-between gap-3" style={{ borderTop: "1px solid #D7D2CB", padding: "6px 0 5px" }}>
+            <span className="flex items-center gap-[6px]">
+              {r.duration && <i className="fi-rs-clock-three" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />}
+              <span style={{ ...txt, color: "#54432B" }}>{r.duration}</span>
+            </span>
+            <span style={{ ...txt, color: "#DBA33B" }}>{r.price}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import BottomNav from "@/components/BottomNav";
 import VolverButton from "@/components/VolverButton";
 import HeroImage from "@/components/HeroImage";
 import { useUiTexts } from "@/components/useUiTexts";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import RichText from "@/components/RichText";
 
 interface InfoItem { id: number; section: string; title: string; content: string; }
@@ -29,7 +28,7 @@ const NAV: { key: string; label: string }[] = [
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: 1.05, color: "#54432B", textAlign: "center" }} className="mb-4">
+    <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className="d-h2 mb-5">
       {children}
     </h2>
   );
@@ -71,13 +70,14 @@ export default function HabitacionPage() {
     <div className="min-h-svh bg-[#FFFBF3]">
 
       {/* Nav bar — below header, above hero (Figma: Barra Superior Habitación) */}
-      <div className="bg-[#215732] sticky top-[85px] md:top-[68px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
-        <div className="flex gap-1 overflow-x-auto no-scrollbar px-3 py-3 md:justify-center">
+      <div className="bg-[#215732] sticky top-[85px] md:top-[85px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
+        <div className="flex items-center gap-[10px] h-[56px] md:h-auto overflow-x-auto no-scrollbar px-[30px] md:py-3 md:justify-center">
           {visible.map(t => (
             <button
               key={t.key}
               onClick={() => scrollTo(t.key)}
-              className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[15px] transition-all whitespace-nowrap text-center leading-tight ${active === t.key ? "bg-[#0E371B] text-[#FFFBF3] font-medium" : "text-white/85 hover:text-white font-normal"}`}
+              className={`shrink-0 subtab w-[105px] h-[43px] md:w-auto rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${active === t.key ? "subtab-on font-medium" : "font-normal"}`}
+              style={{ background: active === t.key ? "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" : undefined }}
             >
               {uiText(`Sección — ${t.key}`, t.label)}
             </button>
@@ -86,19 +86,19 @@ export default function HabitacionPage() {
       </div>
 
       {/* Hero */}
-      <div className="relative overflow-hidden shadow-lg bg-[#22382D]" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+      <div className="hero-h hero-h-chips relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src={heroImg} alt="Habitación" />
         <div className="absolute inset-0 bg-black/35" />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="hero-title absolute inset-0 flex items-center justify-center">
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1 }}>{uiText("Título", "Habitación")}</h1>
         </div>
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton />
         </div>
       </div>
 
       {/* Single continuous scroll — sections in Figma order, separated by hairlines */}
-      <div className="px-6 py-7 pb-24 md:pb-12 md:max-w-3xl md:mx-auto">
+      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto">
         {visible.map((sec, idx) => (
           <section
             key={sec.key}
@@ -134,33 +134,22 @@ function SectionBody({ secKey, label, rows, openLav, setOpenLav }: {
     return (
       <>
         <SectionTitle>{label}</SectionTitle>
-        <div className="flex flex-col gap-3">
+        {/* Figma nov. 2026: listas abiertas (sin desplegable), filas de 30px */}
+        <div className="flex flex-col gap-5">
           {rows.map(item => {
-            const open = openLav === item.title;
             const lines = (item.content ?? "").split("\n").filter(l => l.trim());
             return (
-              <div key={item.id} className="bg-[#F3ECE4] rounded-2xl overflow-hidden" style={{ border: "1px solid #EDE6D8" }}>
-                <button onClick={() => setOpenLav(open ? null : item.title)} className="w-full flex justify-between items-center gap-3 px-4 py-3.5">
-                  <span className="flex-1 text-left">
-                    <span className="block" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, lineHeight: 1, color: "#54432B" }}>{item.title}</span>
-                    <span className="block my-2" style={{ height: 1, backgroundColor: "#D7D2CB" }} />
-                    <span className="block" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 13, color: "#9B9280" }}>{lines.length} artículos</span>
-                  </span>
-                  {open ? <ChevronUp size={16} className="text-[#B9AE9C] shrink-0" /> : <ChevronDown size={16} className="text-[#B9AE9C] shrink-0" />}
-                </button>
-                {open && (
-                  <div className="px-4 pb-4 flex flex-col">
-                    {lines.map((l, i) => {
-                      const [name, price] = l.split(/\s+—\s+/);
-                      return (
-                        <div key={i} className="flex justify-between items-center py-[7px]" style={i > 0 ? { borderTop: "1px solid #EAE2D4" } : {}}>
-                          <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, color: "#54432B" }}>{name}</span>
-                          {price && <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, fontWeight: 600, color: "#DBA33B" }}>{price}</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+              <div key={item.id} className="d-card bg-[#F3ECE4] rounded-[12px] shadow-sm px-[15px] pt-2">
+                <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B", marginBottom: 6 }}>{item.title}</h3>
+                {lines.map((l, i) => {
+                  const [name, price] = l.split(/\s+—\s+/);
+                  return (
+                    <div key={i} className="d-list-row flex justify-between items-center gap-3 min-h-[30px] pt-[5px] pb-1" style={{ borderTop: "1px solid #D7D2CB" }}>
+                      <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>{name}</span>
+                      {price && <span className="shrink-0" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#DBA33B" }}>{price}</span>}
+                    </div>
+                  );
+                })}
               </div>
             );
           })}
@@ -182,7 +171,7 @@ function SectionBody({ secKey, label, rows, openLav, setOpenLav }: {
       <div className="flex flex-col gap-4">
         {rest.map(item => (
           <div key={item.id}>
-            <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }} className="mb-1">
+            <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-1">
               {item.title}
             </h3>
             <RichText text={item.content} />

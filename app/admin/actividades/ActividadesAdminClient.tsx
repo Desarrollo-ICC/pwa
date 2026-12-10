@@ -143,6 +143,24 @@ function EditModal({ item, onSave, onClose }: { item: Partial<Activity>; onSave:
   );
 }
 
+function ActiveToggle({ active, onChange }: { active: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={active}
+      onClick={() => onChange(!active)}
+      title={active ? "Habilitado — clic para deshabilitar" : "Deshabilitado — clic para habilitar"}
+      className="flex items-center gap-2 shrink-0"
+    >
+      <span className={`text-[11px] font-medium ${active ? "text-[#1B4332]" : "text-gray-400"}`}>{active ? "Habilitado" : "Deshabilitado"}</span>
+      <span className={`relative inline-block w-9 h-5 rounded-full transition-colors ${active ? "bg-[#1B4332]" : "bg-gray-300"}`}>
+        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${active ? "translate-x-4" : ""}`} />
+      </span>
+    </button>
+  );
+}
+
 export default function ActividadesAdminClient({ initialActivities, initialCatImages }: { initialActivities: Activity[]; initialCatImages: RoomInfoItem[] }) {
   const [season, setSeason] = useState<"verano" | "invierno">("verano");
   const [activities, setActivities] = useState(initialActivities);
@@ -200,6 +218,11 @@ export default function ActividadesAdminClient({ initialActivities, initialCatIm
     if (isNew) setActivities(s => [...s, json.activity]);
     else setActivities(s => s.map(x => x.id === json.activity.id ? json.activity : x));
     setEditing(null);
+  };
+
+  const handleToggle = async (ids: number[], active: boolean) => {
+    setActivities(s => s.map(x => ids.includes(x.id) ? { ...x, active } : x));
+    await Promise.all(ids.map(id => fetch("/api/admin/actividades", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) })));
   };
 
   const handleDelete = async (id: number) => {
@@ -268,10 +291,13 @@ export default function ActividadesAdminClient({ initialActivities, initialCatIm
         if (visible.length === 0) return null;
         return (
           <div key={cat} className="mb-6">
-            <h2 className="font-semibold text-gray-600 text-[13px] uppercase tracking-wide mb-2">{cat}</h2>
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="font-semibold text-gray-600 text-[13px] uppercase tracking-wide">{cat}</h2>
+              <ActiveToggle active={acts.some(a => a.active)} onChange={v => handleToggle(acts.map(a => a.id), v)} />
+            </div>
             <div className="flex flex-col gap-2">
               {visible.map(a => (
-              <div key={a.id} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3">
+              <div key={a.id} className={`bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3 ${a.active ? "" : "opacity-60"}`}>
                 <div className="flex-1 flex items-start gap-3">
                   {a.image && (
                     <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
@@ -283,7 +309,8 @@ export default function ActividadesAdminClient({ initialActivities, initialCatIm
                     {a.description && <p className="text-gray-400 text-[12px] mt-0.5 line-clamp-2 whitespace-pre-line">{a.description}</p>}
                   </div>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex gap-2 shrink-0 items-center">
+                  <ActiveToggle active={a.active} onChange={v => handleToggle([a.id], v)} />
                   <button onClick={() => setEditing(a)} className="p-1.5 text-gray-400 hover:text-gray-700"><Pencil size={14} /></button>
                   <button onClick={() => handleDelete(a.id)} className="p-1.5 text-gray-400 hover:text-red-500"><Trash2 size={14} /></button>
                 </div>

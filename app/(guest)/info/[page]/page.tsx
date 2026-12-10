@@ -76,7 +76,12 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
   const heroImg = blocks.find(b => b.block === "hero")?.image ?? HERO_FALLBACK[page] ?? "/images/login-bg.jpg";
   const isEmergency = page === "emergencias";
   // Menu pages (only link blocks) render as image cards with a plain title — no hero (Figma)
-  const visibleBlocks = blocks.filter(b => b.block !== "hero");
+  // Interruptor (bloque "switch" activo): la página muestra solo el aviso, p. ej.
+  // "Servicio disponible sólo en temporada de ski." (entrega nov. 2026)
+  const sw = blocks.find(b => b.block === "switch");
+  const visibleBlocks = sw
+    ? [{ ...sw, block: "intro", title: null }]
+    : blocks.filter(b => b.block !== "hero");
   const isMenu = visibleBlocks.length > 0 && visibleBlocks.every(b => b.block === "link");
 
   const hasHero = blocks.some(b => b.block === "hero");
@@ -85,25 +90,26 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
   if (isMenu && hasHero) {
     return (
       <div className="min-h-svh bg-[#FFFBF3]">
-        <div className="relative overflow-hidden shadow-lg bg-[#22382D]" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+        <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
           {!loading && <HeroImage src={heroImg} alt={pageTitle} />}
           <div className="absolute inset-0 bg-black/40" />
-          <div className="absolute inset-0 flex items-center justify-center px-6">
+          <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
             <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>{pageTitle}</h1>
           </div>
-          <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+          <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
             <VolverButton />
           </div>
         </div>
-        <div className="px-5 py-7 pb-24 md:pb-12 md:max-w-2xl md:mx-auto flex flex-col gap-3">
+        <div className="d-pt px-[30px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto flex flex-col" style={{ paddingTop: 45, gap: 20 }}>
           {visibleBlocks.map(b => (
             <Link
               key={b.id}
               href={b.content ?? "#"}
-              className="flex justify-between items-center px-4 py-4 rounded-2xl bg-[#F3ECE4] border border-[#EDE6D8] shadow-sm active:opacity-80"
+              className="d-row flex justify-between items-center px-[15px] rounded-[12px] bg-[#F3ECE4] shadow-sm active:opacity-80"
+              style={{ height: 50 }}
             >
-              <span style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{b.title}</span>
-              <ChevronRight size={18} className="text-[#9B9280] shrink-0" />
+              <span className="d-row-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{b.title}</span>
+              <ChevronRight size={18} className="text-[#D7D2CB] shrink-0" />
             </Link>
           ))}
         </div>
@@ -115,16 +121,16 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
   if (isMenu) {
     return (
       <div className="min-h-svh bg-[#FFFBF3]">
-        <div className="pt-14 px-4 pb-24 md:pb-12 md:max-w-2xl md:mx-auto">
-          <h1 className="text-center mt-10 mb-6" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 40, lineHeight: 1, color: "#54432B" }}>
+        <div className="pt-10 md:pt-[85px] px-[30px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto">
+          <h1 className="d-h1 text-center mb-[45px] md:mb-[42px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 40, lineHeight: "52px", color: "#54432B" }}>
             {pageTitle}
           </h1>
-          <div className="flex flex-col items-center gap-[46px]">
+          <div className="flex flex-col items-center gap-[45px] md:gap-[42px]">
             {visibleBlocks.map(b => (
               <Link
                 key={b.id}
                 href={b.content ?? "#"}
-                className="relative w-full max-w-sm rounded-3xl overflow-hidden shadow-md active:scale-[0.98] transition-transform"
+                className="relative w-full md:max-w-none rounded-3xl overflow-hidden shadow-md active:scale-[0.98] transition-transform"
                 style={{ height: 114 }}
               >
                 <img src={b.image ?? LINK_IMG[b.content ?? ""] ?? "/images/login-bg.jpg"} alt={b.title ?? ""} className="absolute inset-0 w-full h-full object-cover" />
@@ -152,13 +158,14 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
     <div className="min-h-svh bg-[#FFFBF3]">
 
       {(navBlocks.length > 1 || (NAV_PAGES.has(page) && loading)) && (
-        <div className="bg-[#215732] sticky top-[85px] md:top-[68px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 py-3 md:justify-center">
+        <div className="bg-[#215732] sticky top-[85px] md:top-[85px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
+          <div className="flex items-center gap-[10px] h-[56px] md:h-auto overflow-x-auto no-scrollbar px-[30px] md:py-3 md:justify-center">
             {navBlocks.map(b => (
               <button
                 key={b.id}
                 onClick={() => { setActiveSec(b.id); document.getElementById(anchorId(b))?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[15px] whitespace-nowrap transition-all ${activeSec === b.id ? "bg-[#0E371B] text-[#FFFBF3] font-medium" : "text-white/85 hover:text-white font-normal"}`}
+                className={`shrink-0 subtab w-[140px] h-[43px] md:w-auto rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${activeSec === b.id ? "subtab-on font-medium" : "font-normal"}`}
+                style={activeSec === b.id ? { background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" } : undefined}
               >
                 {b.title}
               </button>
@@ -169,9 +176,8 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
 
       {/* Hero */}
       <div
-        className="relative overflow-hidden shadow-lg bg-[#22382D]"
+        className={`hero-h ${navBlocks.length > 1 ? "hero-h-chips" : ""} relative overflow-hidden shadow-lg bg-[#22382D]`}
         style={{
-          height: 293,
           borderBottomLeftRadius: 40,
           borderBottomRightRadius: 40,
           background: isEmergency ? "linear-gradient(119.4deg, #AF4E2B 8.15%, #DB7C59 54.08%, #AF4E2B 100%)" : undefined,
@@ -179,18 +185,18 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
       >
         {!isEmergency && !loading && <HeroImage src={heroImg} alt={pageTitle} />}
         {!isEmergency && <div className="absolute inset-0 bg-black/40" />}
-        <div className="absolute inset-0 flex items-center justify-center px-6">
+        <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05, maxWidth: 340 }}>
             {pageTitle || " "}
           </h1>
         </div>
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton white={isEmergency} />
         </div>
       </div>
 
       {/* Blocks */}
-      <div className="px-5 py-7 pb-24 md:pb-12 md:max-w-3xl md:mx-auto flex flex-col gap-5">
+      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto flex flex-col gap-5">
         {loading && <p className="text-[#9B9280] text-center py-10 text-[14px]">Cargando…</p>}
         {!loading && visibleBlocks.length === 0 && (
           <p className="text-[#9B9280] text-center py-10 text-[14px]">Sin información disponible aún.</p>
@@ -199,13 +205,26 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
           const out: React.ReactNode[] = [];
           for (let i = 0; i < visibleBlocks.length; i++) {
             const b = visibleBlocks[i];
+            if (b.block === "note" && visibleBlocks[i + 1]?.block === "card") {
+              // Figma (Sala de Yoga): nota con línea dorada + calendario, y filete antes de las tarjetas
+              out.push(
+                <div key={b.id}>
+                  <div className="flex items-start gap-[9px] mt-px pt-[6px]" style={{ borderTop: "1px solid #DBA33B" }}>
+                    <i className="fi-rs-calendar shrink-0" style={{ fontSize: 14, color: "#DBA33B", lineHeight: "20px" }} />
+                    <p className="text-[#54432B] text-[15px] leading-[20px] whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b.content}</p>
+                  </div>
+                  <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 24 }} />
+                </div>
+              );
+              continue;
+            }
             if (b.block === "card") {
               // agrupa tarjetas consecutivas en un carrusel (Figma)
               const group: Block[] = [];
               while (i < visibleBlocks.length && visibleBlocks[i].block === "card") group.push(visibleBlocks[i++]);
               i--;
               out.push(
-                <div key={`cards-${group[0].id}`} className="flex overflow-x-auto no-scrollbar gap-4 -mx-1 px-1 pb-2" style={{ scrollSnapType: "x mandatory" }}>
+                <div key={`cards-${group[0].id}`} className="flex overflow-x-auto no-scrollbar gap-[47px] md:gap-5 -mx-[30px] px-[30px] pb-2" style={{ scrollSnapType: "x mandatory", scrollPaddingLeft: 30 }}>
                   {group.map(c => {
                     // desc = líneas normales; metas = líneas que empiezan con @ (Figma: fila con ícono dorado)
                     const allLines = (c.content ?? "").split("\n");
@@ -214,23 +233,23 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
                     const metaIcon = (m: string) => {
                       const t = m.toLowerCase();
                       if (t.includes("reserva") || t.includes("recepción")) return "fi-rs-calendar";
-                      if (t.includes("hora")) return "fi-ts-clock-three";
+                      if (t.includes("hora")) return "fi-rs-clock-three";
                       return "fi-rs-marker";
                     };
                     return (
-                      <div key={c.id} className="shrink-0 w-[82vw] max-w-[340px] bg-[#F3ECE4] rounded-2xl overflow-hidden border border-[#EDE6D8] shadow-sm snap-center">
-                        <img src={c.image ?? heroImg} alt={c.title ?? ""} className="w-full h-[190px] object-cover" />
-                        <div className="p-4">
-                          <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: 1.1, color: "#54432B" }} className="mb-1.5">{c.title}</h3>
-                          <p className="whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{desc}</p>
+                      <div key={c.id} className="shrink-0 w-[335px] min-h-[546px] bg-[#F3ECE4] rounded-[24px] overflow-hidden shadow-sm snap-start">
+                        <img src={c.image ?? heroImg} alt={c.title ?? ""} className="w-full h-[245px] object-cover" />
+                        <div className="px-[18px] pt-[9px] pb-4">
+                          <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: "31px", color: "#3F2012" }} className="mb-[9px]">{c.title}</h3>
+                          <p className="whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#3F2012", minHeight: 105 }}>{desc}</p>
                           {metas.length > 0 && (
                             <>
-                              <div className="mt-3 mb-2.5" style={{ borderTop: "1px solid #DBA33B" }} />
-                              <div className="flex flex-col gap-1.5">
+                              <div className="mt-[7px] mb-[7px]" style={{ borderTop: "1px solid #DBA33B" }} />
+                              <div className="flex flex-col gap-[7px]">
                                 {metas.map((m, k) => (
-                                  <div key={k} className="flex items-center gap-2">
-                                    <i className={`${metaIcon(m)} shrink-0`} style={{ fontSize: 13, color: "#DBA33B", lineHeight: 1 }} />
-                                    <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{m}</span>
+                                  <div key={k} className="flex items-start gap-2">
+                                    <i className={`${metaIcon(m)} shrink-0`} style={{ fontSize: 14, color: "#DBA33B", lineHeight: "18px" }} />
+                                    <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "18px", color: "#3F2012" }}>{m}</span>
                                   </div>
                                 ))}
                               </div>
@@ -244,22 +263,21 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
               );
               continue;
             }
-            const needsRule = NAV_PAGES.has(page) && b.block === "text" && b.title && out.length > 0;
             // Filete sobre títulos de sección (Figma: 2px #D7D2CB, 46px de aire)
-            const sectionRule = b.block === "section" && out.length > 0;
+            // En páginas con chips (Circuitos) cada bloque con título es una sección grande centrada (Figma)
+            const asSection = b.block === "section" || (NAV_PAGES.has(page) && b.block === "text" && !!b.title);
+            const sectionRule = asSection && out.length > 0;
             out.push(
               <div
                 key={b.id}
                 id={`sec-${b.id}`}
                 style={
                   sectionRule
-                    ? { scrollMarginTop: 150, borderTop: "2px solid #D7D2CB", marginTop: 26, paddingTop: 46 }
-                    : needsRule
-                      ? { scrollMarginTop: 150, borderTop: "1px solid #E8DDD0", paddingTop: 20 }
-                      : { scrollMarginTop: 150 }
+                    ? { scrollMarginTop: 150, borderTop: "2px solid #D7D2CB", marginTop: 26, paddingTop: 44 }
+                    : { scrollMarginTop: 150 }
                 }
               >
-                <BlockView b={b} emergency={isEmergency} />
+                <BlockView b={asSection && b.block !== "section" ? { ...b, block: "section" } : b} emergency={isEmergency} />
               </div>
             );
           }
@@ -280,9 +298,9 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
     return (
       <Link
         href={b.content ?? "#"}
-        className="flex justify-between items-center px-4 py-4 rounded-2xl bg-[#F3ECE4] border border-[#EDE6D8] shadow-sm active:opacity-80"
+        className="d-row d-card flex justify-between items-center px-4 py-4 rounded-2xl bg-[#F3ECE4] border border-[#EDE6D8] shadow-sm active:opacity-80"
       >
-        <span style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{b.title}</span>
+        <span className="d-row-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{b.title}</span>
         <ChevronRight size={18} className="text-[#9B9280] shrink-0" />
       </Link>
     );
@@ -291,7 +309,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   // Lead paragraph
   if (b.block === "intro") {
     return (
-      <p className="text-[#3D2B1F] text-[16px] leading-relaxed whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
+      <p className="d-body text-[#54432B] text-[16px] leading-[21px] whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
         {b.content}
       </p>
     );
@@ -313,22 +331,22 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (b.block === "list") {
     return (
       <div>
-        {b.title && !b.title.endsWith("— Pasos") && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="mb-2">{b.title}</h3>}
-        <ul className="flex flex-col gap-2.5">
+        {b.title && !b.title.endsWith("— Pasos") && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="d-label leading-[41px] -mb-[11px] md:leading-[1.15] md:mb-2">{b.title}</h3>}
+        <ul className={`flex flex-col ${lines.some(l => /·.+—/.test(l)) ? "gap-5" : "gap-2.5"}`}>
           {lines.map((l, i) => {
             const step = l.match(/^(.+?·.+?)\s+—\s+(.+)$/);
             if (step) {
               return (
-                <li key={i} className={i > 0 ? "pt-2.5" : ""}>
-                  <p className="font-bold text-[#3D2B1F] text-[14px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{step[1].replace(" · ", " | ")}</p>
-                  <p className="text-[#6B6B6B] text-[13px] leading-relaxed" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{step[2]}</p>
+                <li key={i}>
+                  <p className="d-label leading-[41px] -mb-[11px] md:leading-[1.15] md:mb-1.5" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{step[1].replace(" · ", " | ")}</p>
+                  <p className="d-body text-[#54432B] text-[16px] leading-[21px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{step[2]}</p>
                 </li>
               );
             }
             return (
               <li key={i} className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#54432B] shrink-0 mt-2" />
-                <span className="text-[#3D2B1F] text-[14px] leading-relaxed" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{l}</span>
+                <span className="w-1 h-1 bg-[#54432B] shrink-0 mt-[8px] md:mt-[10px] ml-[10px]" />
+                <span className="d-body text-[#54432B] text-[16px] leading-[21px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{l}</span>
               </li>
             );
           })}
@@ -341,9 +359,9 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (emergency && /^[+\d\s]+$/.test((b.content ?? "").trim())) {
     const tel = (b.content ?? "").replace(/\s/g, "");
     return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <p className="text-[#3D2B1F] text-[14px] leading-relaxed">{b.title}</p>
-        <a href={`tel:${tel}`} className="inline-block bg-[#DB7C59] text-white font-semibold text-[16px] px-10 py-3 rounded-full transition-colors hover:bg-[#C96A4B] active:bg-[#AF4E2B]">
+      <div className="flex flex-col items-center gap-4 text-center pb-[26px]">
+        <p className="d-body text-[#54432B] text-[16px] leading-[21px] max-w-[384px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b.title}</p>
+        <a href={`tel:${tel}`} className="inline-flex items-center justify-center bg-[#DB7C59] text-[#F3ECE4] h-8 md:h-[37px] min-w-[117px] px-4 rounded-[24px] transition-colors hover:bg-[#C96A4B] active:bg-[#AF4E2B]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20, lineHeight: "26px" }}>
           {b.content}
         </a>
       </div>
@@ -352,7 +370,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
 
   // Filete divisor (Figma: 2px #D7D2CB)
   if (b.block === "divider") {
-    return <div style={{ borderTop: "2px solid #D7D2CB", marginTop: 20, marginBottom: 20 }} />;
+    return <div className="md:!my-[30px] md:!border-t md:!border-[#D9D9D9]" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: 26 }} />;
   }
 
   // Botón verde de enlace externo (Figma: "Botón verde 2" ancho completo, gradiente, texto Medium 20)
@@ -362,11 +380,11 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
         href={b.content ?? "#"}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center justify-center w-full text-center active:opacity-80"
+        className="inline-flex items-center justify-center self-center text-center active:opacity-80"
         style={{
           minHeight: 32,
           borderRadius: 25,
-          padding: "3px 16px",
+          padding: "0 32px",
           background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)",
           color: "#FFFBF3",
           fontFamily: "'Cooper Hewitt', sans-serif",
@@ -384,7 +402,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   if (b.block === "section") {
     return (
       <div>
-        {b.title && <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: 1.1, color: "#54432B", textAlign: "center" }} className="mb-3">{b.title}</h2>}
+        {b.title && <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }} className="d-h2 mb-5">{b.title}</h2>}
         {b.content && <RichText text={b.content} />}
       </div>
     );
@@ -393,7 +411,7 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
   // Default: title + body
   return (
     <div>
-      {b.title && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: 1.15, color: "#54432B" }} className="mb-1.5">{b.title}</h3>}
+      {b.title && <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className={`d-label leading-[41px] ${b.title.trim().endsWith(":") ? "-mb-px" : "-mb-[11px]"} md:leading-[1.15] md:mb-1.5`}>{b.title}</h3>}
       <RichText text={b.content ?? ""} />
     </div>
   );
@@ -403,11 +421,11 @@ function BlockView({ b, emergency }: { b: Block; emergency: boolean }) {
 function PriceCard({ title, lines }: { title: string | null; lines: string[] }) {
   const [open, setOpen] = useState(false);
   const rows = (
-    <div className="flex flex-col divide-y divide-[#E8DDD0]">
+    <div className="flex flex-col divide-y divide-[#D7D2CB]">
       {lines.map((l, i) => {
         const [name, price] = l.split(/\s+—\s+/);
         return (
-          <div key={i} className="flex justify-between items-center py-2.5">
+          <div key={i} className="d-list-row flex justify-between items-center py-2.5">
             <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{name}</span>
             {price && <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#DBA33B" }}>{price}</span>}
           </div>
@@ -415,11 +433,11 @@ function PriceCard({ title, lines }: { title: string | null; lines: string[] }) 
       })}
     </div>
   );
-  if (!title) return <div className="bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2">{rows}</div>;
+  if (!title) return <div className="d-card bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2">{rows}</div>;
   return (
-    <div className="bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2">
+    <div className="d-card bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2">
       <button onClick={() => setOpen(o => !o)} className="w-full flex justify-between items-center gap-3 py-2">
-        <span className="text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{title}</span>
+        <span className="d-label text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{title}</span>
         <span className="flex items-center gap-2 shrink-0">
           <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 13, color: "#9B9280" }}>{lines.length} productos</span>
           <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"}`} style={{ fontSize: 13, color: "#B9AE9C" }} />

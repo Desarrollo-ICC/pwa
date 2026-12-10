@@ -169,3 +169,48 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
+
+/* Hero: 235 en mobile; en desktop el Figma mide 300 incluyendo el header de 85 → 215 */
+.hero-h { height: 235px; }
+@media (min-width: 768px) {
+  .hero-h { height: 215px; }
+  .hero-h h1 { font-size: 44px !important; max-width: none !important; }
+}
+
+/* ── Escala desktop del Figma "Desktop + Guía" (nov. 2026).
+   Los estilos base (mobile) van inline; estas clases los suben en ≥768px. ── */
+@media (min-width: 768px) {
+  .hero-h > .bg-black\/40 { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%) !important; }
+  .d-body       { font-size: 18px !important; line-height: 23px !important; }
+  .d-label      { font-size: 24px !important; }                 /* títulos de card / Horarios */
+  .d-h2         { font-size: 36px !important; line-height: 47px !important; }
+  .d-h1         { font-size: 44px !important; line-height: 57px !important; }
+  .d-row        { height: 60px !important; }
+  .d-row-label  { font-size: 28px !important; }
+  .d-price      { font-size: 16px !important; font-weight: 500 !important; }
+  .d-list-row   { padding-top: 0 !important; padding-bottom: 0 !important; height: 36px; align-items: center !important; }
+  .d-list-row > * { font-size: 18px !important; line-height: 36px !important; }
+  .d-rule       { margin-top: 50px !important; margin-bottom: 50px !important; border-top-width: 1px !important; border-top-color: #D9D9D9 !important; }
+  .d-pt         { padding-top: 50px !important; }
+  .d-card       { border-radius: 12px !important; }
+}
+
+/* Barra Superior de subcategorías en desktop (Figma: botones 120×50 r6, Cooper Hewitt 16) */
+@media (min-width: 768px) {
+  .subtab { min-width: 120px; height: 50px; border-radius: 6px !important; font-size: 16px !important; font-weight: 500 !important; color: #FFFBF3 !important; white-space: normal !important; line-height: 1.15; padding: 0 10px !important; background: #215732; }
+  .subtab-on { font-weight: 700 !important; background: linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%) !important; box-shadow: 2px 3px 5px rgba(0,0,0,0.10); }
+}
+
+/* Hero móvil (Figma 442): título centrado en y≈176, Volver 117×27 a 25px del borde.
+   Páginas con barra de pestañas (Habitación, Tratamientos): hero 209, Volver 30. */
+@media (max-width: 767px) {
+  .hero-title { bottom: auto !important; height: 182px; }
+  .hero-title h1, .hero-title h2 { line-height: 44px !important; }
+  .hero-volver { bottom: 25px !important; }
+  .hero-volver button { height: 27px !important; }
+  .hero-h-chips { height: 209px; }
+  .hero-h-chips .hero-title { height: 142px; }
+  .hero-h-chips .hero-volver { bottom: 27px !important; }
+  .hero-h-chips .hero-volver button { height: 30px !important; }
+}
+

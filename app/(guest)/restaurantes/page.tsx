@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "@/components/BottomNav";
+import VolverButton from "@/components/VolverButton";
 import { useUiTexts } from "@/components/useUiTexts";
 
 const DEFAULT_RESTAURANTS = [
@@ -51,14 +52,14 @@ export default function RestaurantesPage() {
 
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
-      <div className="pt-16 pb-24 md:pb-12">
-        <div className="px-5 py-6 md:max-w-3xl md:mx-auto overflow-hidden">
-          <h1 className="font-playfair font-bold text-center mb-6" style={{ fontSize: 40, lineHeight: 1, color: '#54432B' }}>
+      <div className="pt-10 md:pt-[85px] pb-24 md:pb-12">
+        <div className="px-[30px] md:max-w-[860px] md:mx-auto overflow-hidden">
+          <h1 className="d-h1 font-playfair font-bold text-center mb-[45px] md:mb-[42px]" style={{ fontSize: 40, lineHeight: "52px", color: '#54432B' }}>
             {uiText("Título", "Comer y Beber")}
           </h1>
-          <div className="flex flex-col items-center md:flex-row md:justify-center md:flex-wrap" style={{ gap: 46 }}>
+          <div className="flex flex-col items-center gap-[45px] md:gap-[42px]">
             {RESTAURANTS.map((r) => (
-              <Link key={r.href} href={r.href} className="w-full max-w-[382px]">
+              <Link key={r.href} href={r.href} className="w-full md:max-w-none">
                 <div className="relative rounded-3xl overflow-hidden shadow-md active:scale-[0.98] transition-transform card-enter w-full" style={{ height: 114 }}>
                   <img src={imgs[r.key] ?? r.defaultImg} alt={r.label} className="absolute inset-0 w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -68,6 +69,10 @@ export default function RestaurantesPage() {
                 </div>
               </Link>
             ))}
+          </div>
+          {/* Desktop (Figma): botón Volver bajo las tarjetas */}
+          <div className="hidden md:flex justify-center" style={{ marginTop: 72 }}>
+            <VolverButton />
           </div>
         </div>
       </div>

@@ -36,33 +36,40 @@ export default function SkiRentalPage() {
     <div className="min-h-svh bg-[#FFFBF3]">
 
       {/* Hero */}
-      <div className="relative overflow-hidden shadow-lg bg-[#22382D]" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+      <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src="/images/fig-hero-ski-rental.jpg" alt="Ski Rental" />
         <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute inset-0 flex items-center justify-center px-6">
+        <div className="hero-title absolute inset-0 flex items-center justify-center px-6">
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1.05 }}>{uiText("Título", "Ski Rental")}</h1>
         </div>
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton />
         </div>
       </div>
 
-      <div className="px-5 py-7 pb-24 md:pb-12 md:max-w-3xl md:mx-auto flex flex-col gap-6">
-        {loading && <p className="text-[#9B9280] text-center py-10 text-[14px]">Cargando…</p>}
-        {!loading && (
+      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto flex flex-col gap-6">
+        {(loading || !uiText.loaded) && <p className="text-[#9B9280] text-center py-10 text-[14px]">Cargando…</p>}
+        {/* Fuera de temporada (interruptor en ui-ski-rental) */}
+        {!loading && uiText.loaded && uiText("Aviso fuera de temporada", "") && (
+          <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{uiText("Aviso fuera de temporada", "")}</p>
+        )}
+        {!loading && uiText.loaded && !uiText("Aviso fuera de temporada", "") && (
           <>
             {/* Intro (Figma) */}
-            <p className="whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>
+            <p className="d-body whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>
               {uiText("Intro", INTRO)}
             </p>
             {/* Filete + advertencia del dólar (Figma) */}
-            <div style={{ borderTop: "2px solid #D7D2CB" }} />
-            <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 700, fontSize: 16, color: "#C66E4E" }}>
-              {uiText("Advertencia", "Estos precios pueden variar según el valor del dólar")}
-            </p>
+            <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB" }} />
+            {/* Advertencia opcional: vacía por defecto (ajuste nov. 2026); editable en ui-ski-rental */}
+            {uiText("Advertencia", "") && (
+              <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 700, fontSize: 16, color: "#C66E4E" }}>
+                {uiText("Advertencia", "")}
+              </p>
+            )}
           </>
         )}
-        {GROUPS.map(g => {
+        {uiText.loaded && !uiText("Aviso fuera de temporada", "") && GROUPS.map(g => {
           const rows = items.filter(i => i.category === g.cat);
           if (!rows.length) return null;
           return <RentalGroupCard key={g.cat} title={uiText(`Título — ${g.cat}`, g.title)} rows={rows} />;
@@ -80,7 +87,7 @@ function RentalGroupCard({ title, rows }: { title: string; rows: Activity[] }) {
   return (
     <div className="bg-[#F3ECE4] rounded-2xl border border-[#EDE6D8] shadow-sm px-4 py-2 flex flex-col">
       <button onClick={() => setOpen(o => !o)} className="w-full flex justify-between items-center gap-3 py-2">
-        <span className="text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{title}</span>
+        <span className="d-label text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{title}</span>
         <span className="flex items-center gap-2 shrink-0">
           <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 13, color: "#9B9280" }}>{rows.length} artículos</span>
           <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"}`} style={{ fontSize: 13, color: "#B9AE9C" }} />

@@ -54,47 +54,48 @@ export default function SpaPage() {
     <div className="min-h-svh bg-[#FFFBF3]">
 
       {/* Hero */}
-      <div className="relative overflow-hidden shadow-lg bg-[#22382D]" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+      <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
         <HeroImage src={heroImg} alt="Spa Alunco" />
         <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="hero-title absolute inset-0 flex items-center justify-center">
           <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1 }}>{uiText("Título", "Spa Alunco")}</h1>
         </div>
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton />
         </div>
       </div>
 
-      <div className="px-5 py-6 pb-24 md:pb-12 md:max-w-3xl md:mx-auto">
+      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto">
         {/* Horarios de Atención */}
         {schedules.length > 0 && (
-          <div className="mb-5">
-            <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }} className="mb-2">
+          <div>
+            <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-[14px]">
               {uiText("Título horarios", "Horarios de Atención:")}
             </h2>
             {schedules.map((s, i) => (
-              <p key={`${s.venue}-${i}`} className="text-[14px] text-[#3D2B1F] leading-relaxed">
+              <p key={`${s.venue}-${i}`} className="d-body text-[16px] text-[#54432B] leading-[24px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
                 <span className="font-bold">{VENUE_LABEL[s.venue] ?? s.venue}:</span> {s.hours}
               </p>
             ))}
-            <div className="border-t border-[#E8DDD0] mt-3 pt-3 flex items-start gap-2">
-              <i className="fi-rs-calendar text-[#C8963E] mt-0.5 shrink-0" style={{ fontSize: 14 }} />
-              <p className="text-[12px] text-[#7B6354]">
+            <div className="mt-4 pt-[6px] flex items-start gap-[9px]" style={{ borderTop: "1px solid #DBA33B" }}>
+              <i className="fi-rs-calendar shrink-0" style={{ fontSize: 14, color: "#DBA33B", lineHeight: "20px" }} />
+              <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>
                 {nota}
               </p>
             </div>
+            <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />
           </div>
         )}
 
         {/* Accesos */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-5">
           {links.map(l => (
             <Link
               key={l.href}
               href={l.href}
-              className="flex justify-between items-center px-4 py-4 rounded-2xl bg-[#F3ECE4] border border-[#EDE6D8] shadow-sm active:opacity-80"
+              className="d-row d-card flex justify-between items-center px-[15px] h-[50px] rounded-[12px] bg-[#F3ECE4] shadow-sm active:opacity-80"
             >
-              <span style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 18, color: "#54432B" }}>{l.label}</span>
+              <span className="d-row-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, color: "#54432B" }}>{l.label}</span>
               <ChevronRight size={18} className="text-[#9B9280] shrink-0" />
             </Link>
           ))}

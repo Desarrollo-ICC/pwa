@@ -36,7 +36,7 @@ function LangSelector() {
     <div className="relative">
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 active:opacity-80"
+        className="flex items-center gap-[10px] active:opacity-80"
         aria-label="Cambiar idioma"
       >
         <img
@@ -45,7 +45,7 @@ function LangSelector() {
           className="rounded-full object-cover shrink-0"
           style={{ width: 28, height: 28 }}
         />
-        <span className="text-white text-xs font-semibold tracking-wide">{current.label}</span>
+        <span style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 400, fontSize: 15, color: "#FFFBF3" }}>{current.label}</span>
       </button>
       {open && (
         <>
@@ -91,39 +91,43 @@ export default function Header({ transparent = false }: HeaderProps) {
         style={{ boxShadow: transparent ? "none" : "0 2px 8px rgba(0,0,0,0.18)" }}
       >
         {/* ── Mobile header (hidden on md+) ── */}
-        <div className="flex md:hidden items-center justify-between w-full" style={{ height: 85, paddingLeft: 30, paddingRight: 30 }}>
+        <div className="flex min-[1200px]:hidden items-center justify-between w-full" style={{ height: 85, paddingLeft: 30, paddingRight: 30 }}>
           <Link href="/home">
             <Image src="/images/logo-hotel-termas.svg" alt="Hotel Termas de Chillán" width={160} height={40} className="h-12 w-auto object-contain" />
           </Link>
           <div className="flex items-center gap-3">
             <LangSelector />
             <button onClick={() => setMenuOpen(o => !o)} className="text-white p-1" aria-label="Abrir menú">
-              <svg width="28" height="28" viewBox="0 0 22 22" fill="none">
-                <rect x="2" y="5" width="18" height="1.8" rx="0.9" fill="white"/>
-                <rect x="2" y="10.1" width="18" height="1.8" rx="0.9" fill="white"/>
-                <rect x="2" y="15.2" width="18" height="1.8" rx="0.9" fill="white"/>
-              </svg>
+              {/* Pictograma entregado: menu-hamburguesa.svg (tres líneas finas) */}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M0,11.5H24v1H0v-1ZM0,4v1H24v-1H0ZM0,20H24v-1H0v1Z" /></svg>
             </button>
           </div>
         </div>
 
-        {/* ── Desktop header (hidden on mobile) ── */}
-        <div className="hidden md:flex items-center justify-between px-8 py-3 max-w-7xl mx-auto w-full">
+        {/* ── Desktop header (Figma "Header" 1920×85: logo x151 134×50, nav centrado
+             Poltawski Bold 16 con 50 px entre ítems, idioma en pastilla #215732 88×45 r12) ── */}
+        <div className="hidden min-[1200px]:flex items-center justify-between relative w-full" style={{ height: 85, paddingLeft: "clamp(24px, 7.86vw, 151px)", paddingRight: "clamp(24px, 7.81vw, 150px)" }}>
           <Link href="/home" className="shrink-0">
-            <Image src="/images/logo-hotel-termas.svg" alt="Hotel Termas de Chillán" width={180} height={44} className="h-11 w-auto object-contain" />
+            <Image src="/images/logo-hotel-termas.svg" alt="Hotel Termas de Chillán" width={134} height={50} className="object-contain" style={{ width: 134, height: 50 }} />
           </Link>
-          <nav className="flex items-center gap-1">
-            {NAV_ITEMS.map(item => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-white/85 hover:text-white hover:bg-white/10 px-3 py-2 rounded-lg text-[13px] font-medium transition-all whitespace-nowrap"
-              >
-                {t(item.labelKey)}
-              </Link>
-            ))}
+          <nav className="absolute left-1/2 -translate-x-1/2 flex items-center w-max" style={{ gap: "clamp(16px, calc(4.3vw - 33px), 50px)" }}>
+            {NAV_ITEMS.map(item => {
+              const label = t(item.labelKey);
+              // Figma: los nombres largos van en dos líneas (Comer y / Beber, Experiencias y / Actividades, Información / General)
+              const maxWidth = label.length >= 20 ? 111 : label.length >= 16 ? 95 : label.length >= 13 ? 64 : undefined;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-white text-center hover:opacity-80 transition-opacity shrink-0"
+                  style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 16, lineHeight: "21px", maxWidth, whiteSpace: maxWidth ? "normal" : "nowrap" }}
+                >
+                  {label}
+                </Link>
+              );
+            })}
           </nav>
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="shrink-0 flex items-center justify-center rounded-[12px] hover:bg-[#215732] transition-colors" style={{ width: 88, height: 45 }}>
             <LangSelector />
           </div>
         </div>
@@ -132,7 +136,7 @@ export default function Header({ transparent = false }: HeaderProps) {
       {/* ── Menú móvil: se despliega del header hacia abajo (Figma).
            Sin overlay ni bloqueo de scroll: la página sigue desplazándose detrás. ── */}
       {menuOpen && mounted && createPortal(
-        <div className="fixed inset-x-0 z-40 md:hidden pointer-events-none" style={{ top: 85 }}>
+        <div className="fixed inset-x-0 z-40 min-[1200px]:hidden pointer-events-none" style={{ top: 85 }}>
           <div className="pointer-events-auto w-full md:max-w-[480px] mx-auto bg-[#215732] flex flex-col rounded-b-3xl overflow-hidden shadow-2xl">
             <nav>
               {NAV_ITEMS.map((item) => (

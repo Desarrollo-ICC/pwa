@@ -25,31 +25,47 @@ export default function GimnasioPage() {
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
       <div>
-        <div className="relative overflow-hidden shadow-lg bg-[#22382D]" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+        <div className="hero-h relative overflow-hidden shadow-lg bg-[#22382D]" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
           <HeroImage src={heroImg} alt="Gimnasio" />
           <div className="absolute inset-0 bg-black/40" />
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="hero-title absolute inset-0 flex items-center justify-center">
             <h1 className="font-playfair text-white font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1 }}>{uiText("Título", "Gimnasio")}</h1>
           </div>
-          <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+          <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
             <VolverButton />
           </div>
         </div>
 
-        <div className="px-4 py-5 pb-24 md:pb-12 flex flex-col gap-4 md:max-w-3xl md:mx-auto">
+        <div className="px-[30px] pb-24 md:pb-12 flex flex-col gap-4 md:max-w-[860px] md:mx-auto" style={{ paddingTop: 45 }}>
           {/* Horarios — texto plano, sin card (Figma) */}
           <div>
-            <p style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: 1, color: "#54432B" }} className="mb-2">{uiText("Título horarios", "Horarios de Atención:")}</p>
-            <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, color: "#54432B" }}>{uiText("Horarios", "Horario Continuo.")}</p>
+            <p style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }} className="d-label mb-[14px]">{uiText("Título horarios", "Horarios de Atención:")}</p>
+            <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>{uiText("Horarios", "Horario Continuo.")}</p>
           </div>
 
           {/* Filete + título de sección (Figma) */}
-          <div style={{ borderTop: "2px solid #D7D2CB", marginTop: 20, marginBottom: 26 }} />
-          <h2 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: 1, color: "#54432B", textAlign: "center" }}>{uiText("Título sección", "Fitness y Clases")}</h2>
-          {classes.length > 0 ? (
+          <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 30, marginBottom: 28 }} />
+          <h2 className="d-h2" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Aviso sin actividades", "") ? uiText("Título sin actividades", "Actividades") : uiText("Título sección", "Actividades")}</h2>
+          {!uiText.loaded ? null : uiText("Aviso sin actividades", "") ? (
+            <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{uiText("Aviso sin actividades", "")}</p>
+          ) : classes.length > 0 ? (
             classes.map(c => <GymCard key={c.id} c={c} />)
           ) : (
             <p className="text-[#9B9280] text-center py-6 text-[14px]">Cargando clases...</p>
+          )}
+
+          {/* Reglamento de Higiene y Seguridad (Figma nov. 2026 — igual que Piscinas) */}
+          {uiText("Reglamento — puntos", "") && (
+            <>
+              <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: 26 }} />
+              <h2 className="d-h2" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Título reglamento", "Reglamento de Higiene y Seguridad")}</h2>
+              <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" }}>{uiText("Reglamento — intro", "")}</p>
+              <ul className="flex flex-col gap-4" style={{ listStyle: "disc", paddingLeft: 24 }}>
+                {uiText("Reglamento — puntos", "").split("\n").filter(Boolean).map((t, i) => (
+                  <li className="d-body" key={i} style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" }}>{t}</li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
       </div>
@@ -58,45 +74,24 @@ export default function GimnasioPage() {
   );
 }
 
-// Card de clase (Figma: instancia "Precio 2 Líneas" 382×137 — igual a tratamientos:
-// título Poltawski Bold 20, desc 16, filete, $ dorado + precio café | reloj dorado + horario café; desplegable)
+// Card de clase (Figma nov. 2026: sin desplegable — título Poltawski Bold 20, desc 16,
+// filete, reloj dorado + horario (izq) | precio dorado (der))
 function GymCard({ c }: { c: GymClass }) {
-  const [open, setOpen] = useState(false);
+  const txt = { fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px" };
   return (
-    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "10px 16px 12px" }}>
-      <button onClick={() => setOpen(o => !o)} className="w-full flex justify-between items-center gap-3">
-        <span className="text-left" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: 1.2, color: "#54432B" }}>
-          {c.name}
-        </span>
-        <i className={`${open ? "fi-rs-angle-up" : "fi-rs-angle-down"} shrink-0`} style={{ fontSize: 13, color: "#D7D2CB" }} />
-      </button>
-      {open && (
-        <>
-          {c.description && (
-            <p className="mt-1" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.3, color: "#54432B" }}>
-              {c.description}
-            </p>
-          )}
-          {(c.price || c.schedule) && (
-            <>
-              <div className="mt-2.5" style={{ borderTop: "1px solid #D7D2CB" }} />
-              <div className="flex items-center mt-2">
-                {c.price && (
-                  <div className="flex items-center gap-1.5 flex-1">
-                    <i className="fi-ts-usd-circle" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />
-                    <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{c.price}</span>
-                  </div>
-                )}
-                {c.schedule && (
-                  <div className="flex items-center gap-1.5">
-                    <i className="fi-ts-clock-three" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />
-                    <span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, color: "#54432B" }}>{c.schedule}</span>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </>
+    <div className="shadow-sm" style={{ backgroundColor: "#F3ECE4", borderRadius: 12, padding: "8px 15px 2px" }}>
+      <h3 className="d-label" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 20, lineHeight: "26px", color: "#54432B" }}>{c.name}</h3>
+      {c.description && (
+        <p className="d-body mt-[5px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B", minHeight: 63 }}>{c.description}</p>
+      )}
+      {(c.price || c.schedule) && (
+        <div className="flex items-center justify-between gap-3" style={{ borderTop: "1px solid #D7D2CB", padding: "6px 0 5px" }}>
+          <span className="flex items-center gap-1.5">
+            {c.schedule && <i className="fi-rs-clock-three" style={{ fontSize: 14, color: "#DBA33B", lineHeight: 1 }} />}
+            <span style={{ ...txt, color: "#54432B" }}>{c.schedule}</span>
+          </span>
+          <span style={{ ...txt, color: "#DBA33B" }}>{c.price}</span>
+        </div>
       )}
     </div>
   );

@@ -18,6 +18,8 @@ const BLOCK_TYPES = [
   { value: "button", label: "Botón verde (título = texto, contenido = URL externa)" },
   { value: "divider", label: "Filete divisor (línea horizontal)" },
   { value: "note",  label: "Nota al pie" },
+  { value: "card",  label: "Tarjeta (título + imagen + descripción)" },
+  { value: "switch", label: "Interruptor (activo = oculta el contenido y muestra este aviso)" },
 ];
 
 export default function InfoPagesAdminClient({ initialBlocks }: { initialBlocks: Block[] }) {

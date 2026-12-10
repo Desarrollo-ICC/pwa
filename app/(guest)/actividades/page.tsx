@@ -73,12 +73,12 @@ function extractBullets(desc: string | null): string[] {
 // reloj-tres, montana, tacometro-mas-rapido, ruta, persona-sencilla, calendario
 function bulletIcon(text: string): string {
   const t = text.toLowerCase();
-  if (t.includes("hora") || t.includes("minuto") || t.includes("duración")) return "fi-ts-clock-three";
+  if (t.includes("hora") || t.includes("minuto") || t.includes("duración")) return "fi-rs-clock-three";
   if (t.includes("altitud") || t.includes("msnm")) return "fi-ts-mountain";
-  if (t.includes("dificultad") || t.includes("variable") || t.includes("pista")) return "fi-ts-tachometer-fastest";
+  if (t.includes("dificultad") || t.includes("variable") || t.includes("pista")) return "fi-rs-tachometer-fastest";
   if (t.includes("km") || t.includes("distancia")) return "fi-ts-route";
-  if (t.includes("pasajero") || t.includes("persona") || t.includes("guía") || t.includes("grupo")) return "fi-ts-person-simple";
-  if (t.includes("costo") || t.includes("precio") || t.includes("adicional")) return "fi-ts-usd-circle";
+  if (t.includes("pasajero") || t.includes("persona") || t.includes("guía") || t.includes("grupo")) return "fi-rs-person-simple";
+  if (t.includes("costo") || t.includes("precio") || t.includes("adicional")) return "fi-rs-usd-circle";
   if (t.includes("reserva") || t.includes("recepción") || t.includes("anexo")) return "fi-ts-calendar";
   return "fi-ts-check-circle";
 }
@@ -88,7 +88,7 @@ function ActivityCard({ activity, catImage, notaRecepcion = "Para más informaci
   const imgSrc = activity.image ?? catImage;
 
   return (
-    <div className="shrink-0 w-[82vw] max-w-[340px] bg-[#F3ECE4] rounded-2xl overflow-hidden shadow-sm snap-center">
+    <div className="shrink-0 w-[335px] min-h-[546px] bg-[#F3ECE4] rounded-[24px] overflow-hidden shadow-sm snap-start">
       <div className="relative h-[245px] w-full bg-gray-200">
         <img src={imgSrc} alt={activity.name} className="absolute inset-0 w-full h-full object-cover" />
         {activity.price && (
@@ -97,29 +97,25 @@ function ActivityCard({ activity, catImage, notaRecepcion = "Para más informaci
           </div>
         )}
       </div>
-      <div className="p-4">
-        <h3 className="font-playfair font-bold text-[#54432B] text-[24px] leading-none mb-1.5">
+      <div className="px-[18px] pt-[9px] pb-4">
+        <h3 className="font-playfair font-bold text-[#3F2012] text-[24px] leading-[31px] mb-[7px]">
           {activity.name}
         </h3>
-        <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 400, fontSize: 16, lineHeight: 1.4, color: "#3F2012" }}>
+        <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 400, fontSize: 16, lineHeight: "21px", color: "#3F2012", minHeight: 105 }}>
           {shortDesc(activity.description)}
         </p>
         {/* Divisor bajo la descripción — dorado como los íconos (Figma) */}
-        <div className="my-3" style={{ borderTop: "1px solid #DBA33B" }} />
+        <div className="mt-[9px] mb-[7px]" style={{ borderTop: "1px solid #DBA33B" }} />
         {bullets.length > 0 && (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-[7px]">
             {bullets.map((b, i) => (
-              <li key={i} className="flex items-center gap-2.5">
-                <i className={`${bulletIcon(b)} shrink-0`} style={{ fontSize: 17, color: "#DBA33B", lineHeight: 1 }} />
-                <span className="text-[#3D3D3D] text-[15px] leading-snug" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b}</span>
+              <li key={i} className="flex items-start gap-2">
+                <i className={`${bulletIcon(b)} shrink-0`} style={{ fontSize: 14, color: "#DBA33B", lineHeight: "18px" }} />
+                <span className="text-[#3F2012] text-[15px] leading-[18px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>{b}</span>
               </li>
             ))}
           </ul>
         )}
-        <div className="mt-3 pt-2.5 flex items-center gap-2 text-[#9B9280] text-[11px]" style={{ borderTop: "1px solid #E8DDD0" }}>
-          <i className="fi-ts-info" style={{ fontSize: 12 }} />
-          <span>{notaRecepcion}</span>
-        </div>
       </div>
     </div>
   );
@@ -131,6 +127,8 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
   // Tablas editables desde el admin (Páginas de Información → ui-centro-ski, filas "a | b | c | d")
   const [csUi, setCsUi] = useState<Record<string, string>>({});
   const csText = (k: string, fb: string) => (csUi[k] !== undefined && csUi[k] !== "" ? csUi[k] : fb);
+  const [csLoaded, setCsLoaded] = useState(false);
+  const csOff = csText("Aviso fuera de temporada", "");
 
   useEffect(() => {
     fetch("/api/info-pages?page=ui-centro-ski")
@@ -138,8 +136,9 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
       .then(d => {
         const blocks: { block?: string; title: string | null; content: string | null }[] = d.blocks ?? [];
         const m: Record<string, string> = {};
-        for (const b of blocks) if (b.title && b.block === "text") m[b.title] = b.content ?? "";
+        for (const b of blocks) if (b.title && (b.block === "text" || b.block === "switch")) m[b.title] = b.content ?? "";
         setCsUi(m);
+        setCsLoaded(true);
       })
       .catch(() => {});
   }, []);
@@ -183,41 +182,48 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
   return (
     <div className="pb-24">
       {/* Hero */}
-      <div className="relative overflow-hidden w-full" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
-        <img src="/images/actividades.jpg" alt="Centro de Ski" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="hero-h relative overflow-hidden w-full" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+        <img src="/images/fig-hero-centro-ski.jpg" alt="Centro de Ski" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/50" />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="hero-title absolute inset-0 flex items-center justify-center">
           <h2 className="font-playfair font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1, color: "white" }}>
             Centro de Ski
           </h2>
         </div>
-        <div className="absolute bottom-5 left-0 right-0 flex justify-center">
+        <div className="hero-volver absolute bottom-5 left-0 right-0 flex justify-center">
           <VolverButton onClick={onBack} />
         </div>
       </div>
 
-      <div className="px-5 pt-5 max-w-md mx-auto md:max-w-3xl">
+      <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 mx-auto md:max-w-[860px]">
         {/* Intro (Figma) */}
-        <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, color: "#54432B", lineHeight: 1.4 }}>
-          {csText("Intro", "Ski con más de 35 km de pistas y opciones para todos los niveles. Vive una experiencia en un entorno natural privilegiado.")}
+        <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, color: "#54432B", lineHeight: "21px" }}>
+          {csOff || csText("Intro", "Ski con más de 35 km de pistas y opciones para todos los niveles. Vive una experiencia en un entorno natural privilegiado.")}
         </p>
 
-        {/* Divisor dorado + nota del mesón (Figma) */}
-        <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
-        <div className="flex items-start gap-2 mt-2.5">
-          <i className="fi-rs-calendar shrink-0" style={{ fontSize: 12, color: "#DBA33B", marginTop: 2 }} />
-          <p className="text-[#9B9280] text-[12px]">{csText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
-        </div>
+        {/* Fuera de temporada (interruptor en ui-centro-ski): solo el aviso */}
+        <div style={{ display: csOff || !csLoaded ? "none" : undefined }}>
 
-        <div className="my-6" style={{ borderTop: "2px solid #D7D2CB" }} />
+        {/* Divisor dorado + nota del mesón (Figma) */}
+        {csText("Nota mesón", "") && (
+          <>
+            <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
+            <div className="flex items-start gap-2 mt-2.5">
+              <i className="fi-rs-calendar shrink-0" style={{ fontSize: 12, color: "#DBA33B", marginTop: 2 }} />
+              <p className="text-[#9B9280] text-[12px]">{csText("Nota mesón", "")}</p>
+            </div>
+          </>
+        )}
+
+        <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />
 
         {/* Clima (Figma: card 381×124 r24, gradiente, textos #86BA86) */}
         {weather ? (
-          <div className="rounded-3xl px-5 py-4" style={{ background: "linear-gradient(135deg, #215732 0%, #47835A 100%)", borderRadius: 24 }}>
+          <div style={{ background: "linear-gradient(135deg, #215732 0%, #47835A 100%)", borderRadius: 24, height: 124, padding: "15px 18px 0" }}>
             <div className="flex items-start justify-between">
               <div>
-                <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, color: "#86BA86" }} className="mb-0.5">{csText("Título clima", "Clima en Chillán")}</p>
-                <p className="leading-none" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 48, color: "#FFFBF3" }}>
+                <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, lineHeight: "15px", color: "#86BA86" }} className="-mb-[2px]">{csText("Título clima", "Clima en Chillán")}</p>
+                <p style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 48, lineHeight: "60px", height: 60, color: "#FFFBF3" }}>
                   {weather.temp}<span style={{ fontSize: 24, fontWeight: 400 }}>°c</span>
                 </p>
               </div>
@@ -225,8 +231,8 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
                 <i className={`${weatherIcon(weather.code)} text-white`} style={{ fontSize: 28 }} />
               </div>
             </div>
-            <div className="mt-2 mb-2" style={{ borderTop: "1px solid #86BA86" }} />
-            <div className="flex justify-between" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, color: "#86BA86" }}>
+            <div className="-mt-[2px] mb-[7px]" style={{ borderTop: "1px solid #86BA86" }} />
+            <div className="flex justify-between" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, lineHeight: "15px", color: "#86BA86" }}>
               <span>Sensación: {weather.feels}°C</span>
               <span>Humedad: {weather.humidity}%</span>
               <span>Viento: {weather.wind} km/h</span>
@@ -236,28 +242,27 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
           <div className="animate-pulse" style={{ background: "#215732", height: 124, borderRadius: 24 }} />
         )}
 
-        <div className="my-6" style={{ borderTop: "2px solid #D7D2CB" }} />
+        <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46 }} />
 
-        {/* Reporte de andariveles y pistas → redirección a Nevados de Chillán (Ajustes 11.08) */}
-        <a
-          href={csText("Reporte URL", "https://www.nevadosdechillan.com/reporte-montana")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center w-full text-center active:opacity-80"
-          style={{
-            minHeight: 32,
-            borderRadius: 25,
-            padding: "3px 16px",
-            background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)",
-            color: "#FFFBF3",
-            fontFamily: "'Cooper Hewitt', sans-serif",
-            fontWeight: 500,
-            fontSize: 20,
-            lineHeight: 1.2,
-          }}
-        >
-          {csText("Reporte texto", "Reporte de Andariveles y Pistas")}
-        </a>
+        {/* Botones compactos (Figma nov. 2026): Reporte y Mapa de Pistas → Nevados de Chillán */}
+        <div className="flex flex-col items-center" style={{ gap: 45, marginTop: 44 }}>
+          {[
+            { label: csText("Reporte texto", "Reporte de Pistas y Andariveles"), href: csText("Reporte URL", "https://www.nevadosdechillan.com/reporte-montana") },
+            { label: csText("Mapa texto", "Mapa de Pistas"), href: csText("Mapa URL", "") },
+          ].filter(x => x.href).map(x => (
+            <a
+              key={x.label}
+              href={x.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center text-center active:opacity-80"
+              style={{ minHeight: 32, borderRadius: 25, padding: "0 31px", background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)", color: "#FFFBF3", fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20, lineHeight: 1.2 }}
+            >
+              {x.label}
+            </a>
+          ))}
+        </div>
+        </div>
       </div>
     </div>
   );
@@ -293,8 +298,8 @@ function ActivitySlider({ activities, catImage, notaRecepcion }: { activities: A
 
       <div
         ref={scrollRef}
-        className="flex overflow-x-auto no-scrollbar gap-4 px-[9%] py-4"
-        style={{ scrollSnapType: "x mandatory" }}
+        className="flex overflow-x-auto no-scrollbar gap-[47px] md:gap-4 px-[30px] md:px-[9%] pb-4 md:py-4"
+        style={{ scrollSnapType: "x mandatory", scrollPaddingLeft: 30 }}
       >
         {activities.map((a) => (
           <div key={a.id} data-card>
@@ -367,6 +372,10 @@ export default function ActividadesPage() {
   }, []);
 
   const uiText = (key: string, fallback: string) => ui[key]?.content ?? fallback;
+  // Interruptor (ui-actividades → "Aviso actividades no disponibles" activo):
+  // las categorías muestran solo la descripción y el aviso, sin las cards de actividades.
+  const actsOffMsg = uiText("Aviso actividades no disponibles", "");
+  const actsOff = !!actsOffMsg;
   const getCatImg = (cat: string) => catImgMap[cat] ?? CAT_FALLBACKS[cat] ?? "/images/actividades.jpg";
 
   const CATEGORY_ORDER = season === "verano" ? CATEGORY_ORDER_VERANO : CATEGORY_ORDER_INVIERNO;
@@ -393,14 +402,25 @@ export default function ActividadesPage() {
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
 
-      <div className={selectedCat ? "" : "pt-14"}>
+      <div className={selectedCat ? "" : "pt-10 md:pt-14"}>
 
         {!selectedCat ? (
           /* ── Category list ── */
           <div className="flex flex-col">
+          {/* Cuidado del Entorno — arriba del selector (Figma nov. 2026) */}
+          <div className="px-[30px] md:pt-2 md:max-w-[860px] md:mx-auto w-full">
+            <h2 className="d-h2 text-center" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{uiText("Título Cuidado del Entorno", "Cuidado del Entorno")}</h2>
+            <p className="d-body mt-3 md:mt-4" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>{uiText("Cuidado del Entorno", "Nos comprometemos a mantener el bosque en su estado natural y te pedimos que nos acompañes en ese cuidado:")}</p>
+            <ul className="md:mt-4 flex flex-col md:gap-1" style={{ listStyle: "disc", paddingLeft: 24 }}>
+              {uiText("Cuidado del Entorno — puntos", "Regresa siempre con tu basura al hotel.\nEvita fumar o encender fuego fuera de las áreas permitidas.\nDurante el verano el riesgo de incendios es muy alto. Tu precaución protege el entorno de todos.").split("\n").filter(Boolean).map((t, i) => (
+                <li className="d-body" key={i} style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>{t}</li>
+              ))}
+            </ul>
+            <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 46 }} />
+          </div>
           {/* Selector de Temporada (Figma: cápsula 382×50 r25, mitad activa con gradiente,
               texto Poltawski Bold 24 — activo #FFFBF3, inactivo #54432B) */}
-          <div className="px-4 pt-8 pb-3 bg-[#FFFBF3] flex justify-center">
+          <div className="px-[30px] pt-[44px] md:pt-8 pb-3 bg-[#FFFBF3] flex justify-center">
             <div className="grid grid-cols-2 w-full" style={{ maxWidth: 382, height: 50, borderRadius: 25, backgroundColor: "#F3ECE4", overflow: "hidden" }}>
               {(["verano", "invierno"] as const).map((s) => (
                 <button
@@ -422,20 +442,25 @@ export default function ActividadesPage() {
               ))}
             </div>
           </div>
-          <div className="px-5 py-6 md:max-w-3xl md:mx-auto">
-            <h1 className="font-playfair font-bold text-center mb-6" style={{ fontSize: 40, lineHeight: 1, color: '#54432B' }}>
+          <div className="px-[30px] pt-[33px] pb-6 md:py-6 md:max-w-[860px] md:mx-auto w-full">
+            <h1 className={`d-h1 font-playfair font-bold text-center ${uiText("Intro general", "") ? "mb-4" : "mb-[45px]"}`} style={{ fontSize: 40, lineHeight: "52px", color: '#54432B' }}>
               {uiText("Título", "Experiencias y Actividades")}
             </h1>
+            {uiText("Intro general", "") && (
+              <p className="d-body text-center mb-[45px]" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>
+                {uiText("Intro general", "")}
+              </p>
+            )}
             {allCategories.length === 0 && activities.length === 0 && (
               <p className="text-[#9B9280] text-center py-10 text-[14px]">Cargando actividades…</p>
             )}
             {allCategories.length > 0 && (
-              <div className="flex flex-col items-center gap-[46px] pb-6">
+              <div className="flex flex-col items-center gap-[45px] md:gap-[42px] pb-6">
                 {allCategories.map((cat) => (
                   <button
                     key={cat}
-                    onClick={() => { setOpenedFromLink(false); setSelectedCat(cat); }}
-                    className="relative w-full max-w-sm rounded-3xl overflow-hidden shadow-md active:scale-[0.98] transition-transform card-enter"
+                    onClick={() => { setOpenedFromLink(false); setSelectedCat(cat); window.scrollTo(0, 0); }}
+                    className="relative w-full rounded-3xl overflow-hidden shadow-md active:scale-[0.98] transition-transform card-enter"
                     style={{ height: 114 }}
                   >
                     <img src={getCatImg(cat)} alt={cat} className="absolute inset-0 w-full h-full object-cover" />
@@ -445,18 +470,6 @@ export default function ActividadesPage() {
                     </div>
                   </button>
                 ))}
-                <div className="w-full max-w-sm border-t border-[#E8DDD0] pt-5">
-                  <h3 style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 24, color: "#54432B" }} className="mb-2">Cuidado del Entorno</h3>
-                  <p className="text-[#3D2B1F] text-[13px] leading-relaxed mb-2">{uiText("Cuidado del Entorno", "Nos comprometemos a mantener el bosque en su estado natural y te pedimos que nos acompañes en ese cuidado:")}</p>
-                  <ul className="flex flex-col gap-1.5">
-                    {uiText("Cuidado del Entorno — puntos", "Regresa siempre con tu basura al hotel.\nEvita fumar o encender fuego fuera de las áreas permitidas.\nDurante el verano el riesgo de incendios es muy alto. Tu precaución protege el entorno de todos.").split("\n").filter(Boolean).map((t, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#54432B] shrink-0 mt-1.5" />
-                        <span className="text-[#3D2B1F] text-[13px] leading-relaxed">{t}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
                 <VolverButton />
               </div>
             )}
@@ -467,7 +480,7 @@ export default function ActividadesPage() {
         ) : (
           <div className="pb-24 md:pb-12">
             {/* Hero — full width */}
-            <div className="relative overflow-hidden w-full" style={{ height: 293, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+            <div className="hero-h relative overflow-hidden w-full" style={{ borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
               <img
                 src={getCatImg(selectedCat)}
                 alt={selectedCat}
@@ -475,30 +488,31 @@ export default function ActividadesPage() {
               />
               <div className="absolute inset-0 bg-black/40" />
               {/* Category title centered */}
-              <div className="absolute inset-0 flex items-center justify-center">
+              <div className="hero-title absolute inset-0 flex items-center justify-center">
                 <h2 className="font-playfair font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1.05, color: 'white', maxWidth: 340 }}>
                   {selectedCat}
                 </h2>
               </div>
               {/* Volver button bottom center */}
-              <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+              <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
                 <VolverButton onClick={backFromCat} />
               </div>
             </div>
 
-            <div className="pt-2 md:max-w-4xl md:mx-auto">
-              {selectedCat !== "Otras Actividades" && (CAT_INTROS[selectedCat] || ui[`Intro — ${selectedCat}`]) && (
-                <div className="px-5 pt-4 pb-4 mx-4" style={{ borderBottom: "2px solid #D7D2CB" }}>
-                  <p className="text-[#3D2B1F] text-[14px] leading-relaxed">{uiText(`Intro — ${selectedCat}`, CAT_INTROS[selectedCat] ?? "")}</p>
-                  {/* Divisor dorado sobre la nota del mesón (Figma) */}
-                  <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
-                  <div className="flex items-start gap-2 mt-2.5">
-                    <i className="fi-rs-calendar shrink-0" style={{ fontSize: 12, color: "#DBA33B", marginTop: 2 }} />
-                    <p className="text-[#9B9280] text-[12px]">{uiText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
+            <div className="md:pt-2 md:max-w-4xl md:mx-auto">
+              {(actsOff || selectedCat !== "Otras Actividades") && (actsOff || CAT_INTROS[selectedCat] || ui[`Intro — ${selectedCat}`]) && (
+                /* Figma móvil: intro 16/21 en y365 → filete dorado → nota 15 con calendario → filete 2px a 46 */
+                <div className="px-[30px] pt-[45px] md:pt-4 md:mx-4">
+                  <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>{uiText(`Intro — ${selectedCat}`, CAT_INTROS[selectedCat] ?? "")}</p>
+                  <div className="md:mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
+                  <div className="flex items-start gap-[9px] mt-[6px]">
+                    <i className="fi-rs-calendar shrink-0" style={{ fontSize: 14, color: "#DBA33B", lineHeight: "20px" }} />
+                    <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 15, lineHeight: "20px", color: "#54432B" }}>{actsOffMsg || uiText("Nota mesón", "Conoce las actividades disponibles consultando en el mesón de experiencias.")}</p>
                   </div>
+                  {!actsOff && <div style={{ borderTop: "2px solid #D7D2CB", marginTop: 46, marginBottom: 44 }} />}
                 </div>
               )}
-              {catActivities.length === 0 ? (
+              {actsOff ? null : catActivities.length === 0 ? (
                 <p className="text-[#9B9280] text-center py-10 text-[14px] px-4">Próximamente actividades disponibles</p>
               ) : isOtras ? (
                 /* Figma "PWA- Otras Actividades": título 32 centrado → intro izq → divisor
@@ -506,7 +520,7 @@ export default function ActividadesPage() {
                 <>
                   {freeActs.length > 0 && (
                     <>
-                      <h3 className="font-playfair font-bold text-center px-4 mt-4" style={{ fontSize: 32, lineHeight: 1.1, color: '#54432B' }}>Actividades Gratuitas</h3>
+                      <h3 className="d-h2 font-playfair font-bold text-center px-4 mt-4" style={{ fontSize: 32, lineHeight: 1.1, color: '#54432B' }}>Actividades Gratuitas</h3>
                       <div className="px-5 pt-3 pb-2 mx-4">
                         <p className="text-[#3D2B1F] text-[14px] leading-relaxed">{uiText("Actividades Gratuitas", "Acceso a espacios deportivos y recreativos en las dependencias del hotel.")}</p>
                         <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
@@ -520,8 +534,8 @@ export default function ActividadesPage() {
                   )}
                   {paidActs.length > 0 && (
                     <>
-                      <div className="mx-8 mt-8 mb-8" style={{ borderTop: "2px solid #D7D2CB" }} />
-                      <h3 className="font-playfair font-bold text-center px-4" style={{ fontSize: 32, lineHeight: 1.1, color: '#54432B' }}>Actividades con Costo Extra</h3>
+                      <div className="d-rule mx-8 mt-8 mb-8" style={{ borderTop: "2px solid #D7D2CB" }} />
+                      <h3 className="d-h2 font-playfair font-bold text-center px-4" style={{ fontSize: 32, lineHeight: 1.1, color: '#54432B' }}>Actividades con Costo Extra</h3>
                       <div className="px-5 pt-3 pb-2 mx-4">
                         <p className="text-[#3D2B1F] text-[14px] leading-relaxed">{uiText("Actividades con Costo Extra", "Experiencias para explorar el entorno.")}</p>
                         <div className="mt-3" style={{ borderTop: "1px solid #DBA33B" }} />
@@ -538,13 +552,13 @@ export default function ActividadesPage() {
                 <>
                   {catActivities.length > 0 && (
                     <>
-                      <h3 className="font-playfair font-bold text-center px-4 mt-4 mb-1" style={{ fontSize: 32, lineHeight: 1, color: '#54432B' }}>{uiText("Título Niños temporada", "Actividades de Temporada")}</h3>
+                      <h3 className="d-h2 font-playfair font-bold text-center px-4 mt-4 mb-1" style={{ fontSize: 32, lineHeight: 1, color: '#54432B' }}>{uiText("Título Niños temporada", "Actividades de Temporada")}</h3>
                       <ActivitySlider activities={catActivities} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
                     </>
                   )}
                   {clubs.length > 0 && (
                     <>
-                      <h3 className="font-playfair font-bold text-center px-4 mt-4 mb-1" style={{ fontSize: 32, lineHeight: 1, color: '#54432B' }}>{uiText("Título Niños clubs", "Actividades")}</h3>
+                      <h3 className="d-h2 font-playfair font-bold text-center px-4 mt-4 mb-1" style={{ fontSize: 32, lineHeight: 1, color: '#54432B' }}>{uiText("Título Niños clubs", "Actividades")}</h3>
                       <ActivitySlider activities={clubs} catImage={getCatImg(selectedCat)} notaRecepcion={uiText("Nota recepción card", "Para más información, acércate al mesón de recepción")} />
                     </>
                   )}
@@ -555,7 +569,7 @@ export default function ActividadesPage() {
             </div>
 
             {/* Nota full day: en el Figma solo existe en Caminatas y Trekking */}
-            {selectedCat === "Caminatas y Trekking" && (
+            {!actsOff && selectedCat === "Caminatas y Trekking" && (
               <div className="px-5 mt-6 mb-8 text-center">
                 <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 700, fontSize: 16, lineHeight: 1, color: '#DB7C59', textAlign: 'center' }}>
                   {uiText("Nota full day", "Las actividades full day son operadas por proveedor externo y tienen costo adicional.")}
