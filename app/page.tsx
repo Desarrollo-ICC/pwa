@@ -35,9 +35,12 @@ export default function LoginPage() {
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.7) 100%)" }} />
         <div className="relative z-10"><Header minimal /></div>
 
-        <div className="relative z-10 flex-1 flex flex-col items-center px-[30px] pt-[185px] md:pt-[174px] pb-6">
+        <div className="relative z-10 flex-1 flex flex-col items-center px-[30px]">
+          {/* Aire sobre y bajo el bloque en la proporción del Figma (185/271 móvil, 174/355 escritorio): en 960/1080 de alto
+              calza exacto y en pantallas más bajas se comprime para que todo quepa sin scroll */}
+          <div className="basis-0 grow-[185] md:grow-[174] min-h-[20px]" />
           <div className="w-full max-w-[333px] md:max-w-[529px]" style={{ filter: "drop-shadow(2px 3px 5px rgba(0,0,0,0.10))" }}>
-            <h1 className="text-center text-[#FFFBF3] text-[32px] leading-[42px] md:text-[48px] md:leading-[62px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700 }}>
+            <h1 className="text-center text-[#FFFBF3] text-[min(32px,calc((100vw-60px)*0.0961))] leading-[min(42px,calc((100vw-60px)*0.1262))] md:text-[48px] md:leading-[62px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700 }}>
               <span className="md:hidden">Para iniciar tu viaje, ingresa los siguientes datos:</span>
               <span className="hidden md:inline">Para iniciar tu viaje, por favor ingresa los siguientes datos:</span>
             </h1>
@@ -62,9 +65,10 @@ export default function LoginPage() {
               </button>
             </form>
           </div>
+          <div className="basis-0 grow-[271] md:grow-[355] min-h-[44px]" />
         </div>
 
-        <div className="relative z-10 text-center pb-8">
+        <div className="absolute z-10 inset-x-0 bottom-3 text-center">
           <a href="/admin/login" className="text-white/40 text-[11px] underline underline-offset-2">
             Acceso administradores
           </a>
