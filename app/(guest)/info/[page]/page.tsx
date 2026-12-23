@@ -106,6 +106,9 @@ const isLoose = (page: string, b: { title: string | null; content: string | null
 // se pintan al instante (sin flash verde) mientras se refresca en segundo plano.
 const pageCache = new Map<string, Block[]>();
 
+// Páginas de ski: título de respaldo si no queda ningún bloque habilitado
+const SKI_PAGE_TITLES: Record<string, string> = { "guarda-ski": "Guarda Ski", "clases-ski": "Clases de Ski y Snowboard" };
+
 export default function InfoPage({ params }: { params: Promise<{ page: string }> }) {
   const { page } = use(params);
   const router = useRouter();
@@ -122,16 +125,21 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
       .catch(() => setLoading(false));
   }, [page]);
 
-  const pageTitle = blocks[0]?.pageTitle ?? "";
+  const pageTitle = blocks[0]?.pageTitle ?? SKI_PAGE_TITLES[page] ?? "";
   const heroImg = blocks.find(b => b.block === "hero")?.image ?? HERO_FALLBACK[page] ?? "/images/login-bg.jpg";
   const isEmergency = page === "emergencias";
   // Menu pages (only link blocks) render as image cards with a plain title — no hero (Figma)
   // Interruptor (bloque "switch" activo): la página muestra solo el aviso, p. ej.
   // "Servicio disponible sólo en temporada de ski." (entrega nov. 2026)
   const sw = blocks.find(b => b.block === "switch");
-  const visibleBlocks = sw
+  const contentBlocks = blocks.filter(b => b.block !== "hero");
+  // Páginas de ski sin contenido habilitado en el admin → mismo aviso de temporada (Figma)
+  const skiOff = !loading && !sw && contentBlocks.length === 0 && page in SKI_PAGE_TITLES;
+  const visibleBlocks: Block[] = sw
     ? [{ ...sw, block: "intro", title: null }]
-    : blocks.filter(b => b.block !== "hero");
+    : skiOff
+      ? [{ ...(blocks[0] ?? {}), id: -1, page, pageTitle, block: "intro", title: null, content: "Servicio disponible sólo en temporada de ski.", image: null } as Block]
+      : contentBlocks;
   const isMenu = visibleBlocks.length > 0 && visibleBlocks.every(b => b.block === "link");
 
   const hasHero = blocks.some(b => b.block === "hero");

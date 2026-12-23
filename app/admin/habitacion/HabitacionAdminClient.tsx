@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Pencil, Trash2, Plus, X, Save, ImagePlus, Loader2, Search } from "lucide-react";
 import Image from "next/image";
+import SectionTexts from "@/components/admin/SectionTexts";
 
 interface InfoItem { id: number; section: string; title: string; content: string; active: boolean; }
 interface HeroInfo { id?: number; content: string; }
@@ -163,6 +164,8 @@ export default function HabitacionAdminClient({ initialInfo }: { initialInfo: In
   return (
     <div className="p-6">
       <h1 className="text-[22px] font-bold text-gray-900 mb-6">Mi Habitación</h1>
+
+      <SectionTexts groups={[{ page: "ui-habitacion", label: "Habitación" }]} />
 
       {/* ── Hero image ── */}
       <div className="mb-5">

@@ -17,12 +17,13 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
   const router = useRouter();
   const cfg = RESTAURANTS[restaurant];
   const [items, setItems] = useState<Item[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const uiText = useUiTexts("ui-restaurantes");
 
   useEffect(() => {
     if (!cfg) return;
-    fetch(`/api/restaurantes/${cfg.apiKey}`).then(r => r.json()).then(d => setItems(d.items ?? []));
+    fetch(`/api/restaurantes/${cfg.apiKey}`).then(r => r.json()).then(d => { setItems(d.items ?? []); setLoaded(true); }).catch(() => setLoaded(true));
     fetch(`/api/restaurantes/schedules?restaurant=${cfg.apiKey}`).then(r => r.json()).then(d => setSchedules(d.schedules ?? []));
   }, [cfg]);
 
@@ -129,7 +130,7 @@ export default function RestaurantPage({ params }: { params: Promise<{ restauran
           </>
         )}
 
-        {items.length === 0 && <p className="text-[#9B9280] text-center py-8 text-[14px]">Cargando menú...</p>}
+        {items.length === 0 && !loaded && <p className="text-[#9B9280] text-center py-8 text-[14px]">Cargando menú...</p>}
       </div>
 
       <BottomNav />

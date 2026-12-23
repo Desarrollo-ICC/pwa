@@ -2,11 +2,23 @@
 import { useRef, useState } from "react";
 import { Pencil, Trash2, Plus, Save, X, ImagePlus, Loader2, Search } from "lucide-react";
 import Image from "next/image";
+import SectionTexts from "@/components/admin/SectionTexts";
 
 interface Service { id: number; category: string; name: string; description: string | null; duration: string | null; price: string | null; active: boolean; }
 interface Schedule { id: number; venue: string; hours: string; }
 interface GymClass { id: number; name: string; description: string | null; price: string | null; schedule: string | null; active: boolean; }
 interface HeroProgram { id: number; type: string; image: string | null; }
+
+function ActiveToggle({ active, onChange }: { active: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={active} onClick={() => onChange(!active)} title={active ? "Habilitado — clic para deshabilitar" : "Deshabilitado — clic para habilitar"} className="flex items-center gap-2 shrink-0">
+      <span className={`text-[11px] font-medium ${active ? "text-[#1B4332]" : "text-gray-400"}`}>{active ? "Habilitado" : "Deshabilitado"}</span>
+      <span className={`relative inline-block w-9 h-5 rounded-full transition-colors ${active ? "bg-[#1B4332]" : "bg-gray-300"}`}>
+        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${active ? "translate-x-4" : ""}`} />
+      </span>
+    </button>
+  );
+}
 
 interface Props {
   initialServices: Service[];
@@ -16,6 +28,8 @@ interface Props {
   initialReglamento?: string;
 }
 
+// Título largo que usa la pantalla cuando no se ha editado (igual que en la PWA)
+const SECTION_TITLES: Record<string, string> = { "Rituales de Renovación": "Rituales de Renovación Corporal", "Faciales y Jacuzzi": "Tratamientos Faciales\ny Jacuzzi" };
 const CATEGORIES = ["Masajes y Terapias", "Rituales de Renovación", "Faciales y Jacuzzi", "Peluquería y Manicure", "Circuitos de Agua"];
 
 function ServiceModal({ item, onSave, onClose }: { item: Partial<Service>; onSave: (data: Partial<Service>) => void; onClose: () => void }) {
@@ -183,6 +197,11 @@ export default function SpaAdminClient({ initialServices, initialSchedules, init
     setSaving(false);
   };
 
+  const handleToggleClass = async (id: number, active: boolean) => {
+    setClasses(c => c.map(x => (x.id === id ? { ...x, active } : x)));
+    await fetch("/api/admin/gym/classes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) });
+  };
+
   const handleDeleteClass = async (id: number) => {
     if (!confirm("¿Eliminar esta clase?")) return;
     await fetch("/api/admin/gym/classes", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
@@ -200,6 +219,20 @@ export default function SpaAdminClient({ initialServices, initialSchedules, init
   return (
     <div className="p-6">
       <h1 className="text-[22px] font-bold text-gray-900 mb-6">Spa & Gimnasio</h1>
+
+      <SectionTexts
+        groups={[
+          { page: "ui-bienestar", label: "Bienestar (índice)" },
+          { page: "ui-spa", label: "Spa Alunco" },
+          { page: "ui-spa-submenu", label: "Spa Alunco — accesos" },
+          { page: "ui-tratamientos", label: "Menú de Tratamientos" },
+          { page: "ui-gimnasio", label: "Gimnasio" },
+        ]}
+        ensure={CATEGORIES.flatMap(c => [
+          { page: "ui-tratamientos", pageTitle: "Menú de Tratamientos (textos)", title: `Pestaña — ${c}`, label: `Nombre de la pestaña “${c}”`, fallback: c },
+          { page: "ui-tratamientos", pageTitle: "Menú de Tratamientos (textos)", title: `Título — ${c}`, label: `Título de la subcategoría “${c}”`, fallback: SECTION_TITLES[c] ?? c },
+        ])}
+      />
 
       {/* Tab */}
       <div className="flex gap-2 mb-6">
@@ -283,7 +316,7 @@ export default function SpaAdminClient({ initialServices, initialSchedules, init
           </div>
 
           <button onClick={() => setEditingService({ category: activeCategory, name: "", active: true })} className="flex items-center gap-2 bg-[#1B4332] text-white px-4 py-2 rounded-xl text-[13px] font-medium mb-4">
-            <Plus size={15} /> Agregar servicio
+            <Plus size={15} /> Agregar servicio a “{activeCategory}”
           </button>
           <div className="relative mb-4">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -339,9 +372,12 @@ export default function SpaAdminClient({ initialServices, initialSchedules, init
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar clase..." className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-[14px] outline-none focus:border-[#1B4332] bg-white" />
           </div>
+          {classes.every(c => !c.active) && (
+            <p className="text-gray-500 text-[12px] bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-4">No hay clases habilitadas: la pantalla Gimnasio muestra el aviso “No hay Actividades Disponibles”.</p>
+          )}
           <div className="flex flex-col gap-3">
             {classes.filter(c => !query || c.name.toLowerCase().includes(query.toLowerCase())).map(c => (
-              <div key={c.id} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-start justify-between gap-4">
+              <div key={c.id} className={`bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex items-start justify-between gap-4 ${c.active ? "" : "opacity-60"}`}>
                 <div className="flex-1">
                   <p className="font-semibold text-gray-900 text-[14px]">{c.name}</p>
                   {c.description && <p className="text-gray-500 text-[12px] mt-0.5 line-clamp-2">{c.description}</p>}
@@ -350,7 +386,8 @@ export default function SpaAdminClient({ initialServices, initialSchedules, init
                     {c.price && <span className="text-[11px] font-semibold text-[#1B4332]">{c.price}</span>}
                   </div>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex gap-2 shrink-0 items-center">
+                  <ActiveToggle active={c.active} onChange={v => handleToggleClass(c.id, v)} />
                   <button onClick={() => setEditingClass(c)} className="p-2 rounded-lg hover:bg-gray-50 text-gray-400 hover:text-gray-700 transition-colors"><Pencil size={15} /></button>
                   <button onClick={() => handleDeleteClass(c.id)} className="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"><Trash2 size={15} /></button>
                 </div>

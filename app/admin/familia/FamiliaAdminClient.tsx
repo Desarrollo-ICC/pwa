@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Pencil, Trash2, Plus, Save, X, ImagePlus, Loader2, Search } from "lucide-react";
 import Image from "next/image";
+import SectionTexts from "@/components/admin/SectionTexts";
 
 interface Program { id: number; type: string; name: string; description: string | null; schedule: string | null; season: string | null; active: boolean; image: string | null; }
 
@@ -165,6 +166,14 @@ export default function FamiliaAdminClient({ initialPrograms }: { initialProgram
     <div className="p-6">
       <h1 className="text-[22px] font-bold text-gray-900 mb-6">Familia y Niños</h1>
 
+      <SectionTexts
+        groups={[
+          { page: "ui-actividades", label: "Niños (pantalla de Actividades)", only: t => t.includes("Niños") },
+          { page: "guarderia", label: "Guardería", pageTitle: true },
+        ]}
+        ensure={[{ page: "ui-actividades", pageTitle: "Actividades (textos de la pantalla)", title: "Nombre — Niños", label: "Nombre de la subcategoría “Niños”", fallback: "Niños" }]}
+      />
+
       {/* ── Imagen categoría Niños ── */}
       <div className="mb-7">
         <h2 className="font-semibold text-gray-600 text-[13px] uppercase tracking-wide mb-3">Imagen Categoría Niños</h2>
@@ -181,13 +190,20 @@ export default function FamiliaAdminClient({ initialPrograms }: { initialProgram
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar programa..." className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-[14px] outline-none focus:border-[#1B4332] bg-white" />
       </div>
-      {Object.entries(byType).map(([type, items]) => {
+      {Array.from(new Set(["club", "actividad", ...Object.keys(byType)])).map(type => {
+        const items = byType[type] ?? [];
         const visible = query ? items.filter(p => p.name.toLowerCase().includes(query.toLowerCase())) : items;
-        if (visible.length === 0) return null;
+        if (query && visible.length === 0) return null;
         return (
         <div key={type} className="mb-6">
-          <h2 className="font-semibold text-gray-600 text-[13px] uppercase tracking-wide mb-2">{TYPE_LABELS[type] ?? type}</h2>
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 className="font-semibold text-gray-600 text-[13px] uppercase tracking-wide">{TYPE_LABELS[type] ?? type}</h2>
+            <button onClick={() => setEditing({ type, active: true })} className="flex items-center gap-1 text-[#1B4332] border border-[#1B4332]/30 rounded-lg px-2.5 py-1 text-[12px] font-medium hover:bg-[#1B4332]/5">
+              <Plus size={13} /> Agregar
+            </button>
+          </div>
           <div className="flex flex-col gap-2">
+            {items.length === 0 && <p className="text-gray-400 text-[12px] bg-white border border-dashed border-gray-200 rounded-xl px-4 py-3">Sin programas en este grupo.</p>}
             {visible.map(p => (
               <div key={p.id} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3">
                 <div className="flex-1 flex items-start gap-3">

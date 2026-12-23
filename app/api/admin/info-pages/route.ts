@@ -50,6 +50,16 @@ export async function PATCH(req: Request) {
   return NextResponse.json({ block: updated });
 }
 
+// Renombrar una página completa (el título vive repetido en cada bloque)
+export async function PUT(req: Request) {
+  if (!(await getSession())) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const body = await req.json();
+  const title = String(body.pageTitle ?? "").trim();
+  if (!body.page || !title) return NextResponse.json({ error: "page y pageTitle requeridos" }, { status: 400 });
+  await db.update(infoPages).set({ pageTitle: title }).where(eq(infoPages.page, body.page));
+  return NextResponse.json({ ok: true, page: body.page, pageTitle: title });
+}
+
 export async function DELETE(req: Request) {
   if (!(await getSession())) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   const { searchParams } = new URL(req.url);

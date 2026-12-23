@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Pencil, Trash2, Plus, Save, X, ImagePlus, Loader2, Search } from "lucide-react";
 import Image from "next/image";
+import SectionTexts from "@/components/admin/SectionTexts";
 
 interface Activity { id: number; season: string; category: string; name: string; description: string | null; price: string | null; active: boolean; image: string | null; }
 interface RoomInfoItem { id?: number; section: string; content: string; }
@@ -20,10 +21,8 @@ const CATEGORIES_INVIERNO = [
   "Exploración & Naturaleza",
   "Bienestar y Talleres Indoor",
   "Niños",
-  "SKI – Renta por Día",
-  "SKI – Renta Semanal",
-  "SKI – Servicios",
 ];
+// Los precios de Ski Rental (categorías "SKI –") se administran en el menú Ski
 
 const CATEGORIES = [...CATEGORIES_VERANO, ...CATEGORIES_INVIERNO];
 
@@ -49,7 +48,8 @@ function catKey(cat: string) {
 }
 
 function EditModal({ item, onSave, onClose }: { item: Partial<Activity>; onSave: (d: Partial<Activity>) => void; onClose: () => void }) {
-  const [form, setForm] = useState({ ...item });
+  const catsOf = (s?: string) => (s === "invierno" ? CATEGORIES_INVIERNO : CATEGORIES_VERANO);
+  const [form, setForm] = useState<Partial<Activity>>({ ...item, season: item.season ?? "verano", category: item.category ?? catsOf(item.season)[0] });
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -82,7 +82,7 @@ function EditModal({ item, onSave, onClose }: { item: Partial<Activity>; onSave:
         <div className="flex flex-col gap-3">
           <div>
             <label className="text-[12px] font-semibold text-gray-600 mb-1 block">Temporada</label>
-            <select className="w-full border border-gray-200 rounded-lg px-3 py-2 text-[14px]" value={form.season ?? "verano"} onChange={e => setForm(f => ({ ...f, season: e.target.value, category: undefined }))}>
+            <select className="w-full border border-gray-200 rounded-lg px-3 py-2 text-[14px]" value={form.season ?? "verano"} onChange={e => setForm(f => ({ ...f, season: e.target.value, category: catsOf(e.target.value)[0] }))}>
               <option value="verano">Verano</option>
               <option value="invierno">Invierno</option>
             </select>
@@ -96,7 +96,7 @@ function EditModal({ item, onSave, onClose }: { item: Partial<Activity>; onSave:
                   value={(form.category ?? "")}
                   onChange={e => setForm(prev => ({ ...prev, category: e.target.value }))}
                 >
-                  {(form.season === "invierno" ? CATEGORIES_INVIERNO : CATEGORIES_VERANO).map(c => <option key={c} value={c}>{c}</option>)}
+                  {Array.from(new Set([...catsOf(form.season), ...(form.category ? [form.category] : [])])).map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               ) : f.key === "description" ? (
                 <textarea rows={4} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-[14px] resize-none" value={(form as Record<string, string | null | undefined | boolean>)[f.key] as string ?? ""} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} />
@@ -202,12 +202,15 @@ export default function ActividadesAdminClient({ initialActivities, initialCatIm
     setTimeout(() => setSavedCat(null), 2500);
   };
 
-  const filtered = activities.filter(a => a.season === season);
+  const filtered = activities.filter(a => a.season === season && !a.category.startsWith("SKI –"));
   const byCategory = filtered.reduce<Record<string, Activity[]>>((acc, a) => {
     if (!acc[a.category]) acc[a.category] = [];
     acc[a.category].push(a);
     return acc;
   }, {});
+
+  // Todas las subcategorías de la temporada, aunque aún no tengan actividades
+  const seasonCats = Array.from(new Set([...(season === "verano" ? CATEGORIES_VERANO : CATEGORIES_INVIERNO), ...Object.keys(byCategory)]));
 
   const handleSave = async (data: Partial<Activity>) => {
     const isNew = !data.id;
@@ -234,6 +237,11 @@ export default function ActividadesAdminClient({ initialActivities, initialCatIm
   return (
     <div className="p-6">
       <h1 className="text-[22px] font-bold text-gray-900 mb-6">Experiencias y Actividades</h1>
+
+      <SectionTexts
+        groups={[{ page: "ui-actividades", label: "Experiencias y Actividades" }]}
+        ensure={Array.from(new Set(CATEGORIES)).map(c => ({ page: "ui-actividades", pageTitle: "Actividades (textos de la pantalla)", title: `Nombre — ${c}`, label: `Nombre de la subcategoría “${c}”`, fallback: c }))}
+      />
 
       {/* ── Category images ── */}
       <div className="mb-7">
@@ -286,16 +294,23 @@ export default function ActividadesAdminClient({ initialActivities, initialCatIm
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar actividad..." className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-[14px] outline-none focus:border-[#1B4332] bg-white" />
       </div>
-      {Object.entries(byCategory).map(([cat, acts]) => {
+      {seasonCats.map(cat => {
+        const acts = byCategory[cat] ?? [];
         const visible = query ? acts.filter(a => a.name.toLowerCase().includes(query.toLowerCase()) || (a.description ?? "").toLowerCase().includes(query.toLowerCase())) : acts;
-        if (visible.length === 0) return null;
+        if (query && visible.length === 0) return null;
         return (
           <div key={cat} className="mb-6">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between gap-3 mb-2">
               <h2 className="font-semibold text-gray-600 text-[13px] uppercase tracking-wide">{cat}</h2>
-              <ActiveToggle active={acts.some(a => a.active)} onChange={v => handleToggle(acts.map(a => a.id), v)} />
+              <div className="flex items-center gap-3">
+                {acts.length > 0 && <ActiveToggle active={acts.some(a => a.active)} onChange={v => handleToggle(acts.map(a => a.id), v)} />}
+                <button onClick={() => setEditing({ season, category: cat, active: true })} className="flex items-center gap-1 text-[#1B4332] border border-[#1B4332]/30 rounded-lg px-2.5 py-1 text-[12px] font-medium hover:bg-[#1B4332]/5">
+                  <Plus size={13} /> Agregar
+                </button>
+              </div>
             </div>
             <div className="flex flex-col gap-2">
+              {acts.length === 0 && <p className="text-gray-400 text-[12px] bg-white border border-dashed border-gray-200 rounded-xl px-4 py-3">Sin actividades en esta subcategoría.</p>}
               {visible.map(a => (
               <div key={a.id} className={`bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3 ${a.active ? "" : "opacity-60"}`}>
                 <div className="flex-1 flex items-start gap-3">

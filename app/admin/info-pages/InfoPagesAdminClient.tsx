@@ -59,6 +59,14 @@ export default function InfoPagesAdminClient({ initialBlocks }: { initialBlocks:
     setEditing(null);
   }
 
+  async function renamePage(page: string, current: string) {
+    const to = prompt("Nuevo título de la página", current)?.trim();
+    if (!to || to === current) return;
+    const res = await fetch("/api/admin/info-pages", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ page, pageTitle: to }) });
+    if (!res.ok) { alert("Error al guardar"); return; }
+    setBlocks(prev => prev.map(b => (b.page === page ? { ...b, pageTitle: to } : b)));
+  }
+
   async function remove(id: number) {
     if (!confirm("¿Eliminar este bloque?")) return;
     const res = await fetch(`/api/admin/info-pages?id=${id}`, { method: "DELETE" });
@@ -113,6 +121,9 @@ export default function InfoPagesAdminClient({ initialBlocks }: { initialBlocks:
 
             {open && (
               <div className="border-t border-gray-100 px-4 py-3 flex flex-col gap-2">
+                <button onClick={() => renamePage(pageKey, title)} className="self-start flex items-center gap-1.5 text-[#1B4332] text-[12px] font-medium mb-1 hover:underline">
+                  <Pencil size={12} /> Cambiar el título de la página
+                </button>
                 {items.map(b => (
                   <div key={b.id} className="flex justify-between items-start gap-3 bg-gray-50 rounded-xl px-3 py-2.5">
                     <div className="flex-1 min-w-0">

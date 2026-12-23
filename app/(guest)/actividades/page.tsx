@@ -195,7 +195,7 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
         <div className="absolute inset-0 bg-black/50" />
         <div className="hero-title absolute inset-0 flex items-center justify-center">
           <h2 className="font-playfair font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1, color: "white" }}>
-            Centro de Ski
+            {csText("Título", "Centro de Ski")}
           </h2>
         </div>
         <div className="hero-volver absolute bottom-5 left-0 right-0 flex justify-center">
@@ -386,6 +386,8 @@ export default function ActividadesPage() {
   }, []);
 
   const uiText = (key: string, fallback: string) => ui[key]?.content ?? fallback;
+  // Nombre visible de la categoría (editable en el admin: "Nombre — <categoría>")
+  const catName = (cat: string) => ui[`Nombre — ${cat}`]?.content || cat;
   // Intro de categoría/sección (Figma): texto 16/21 → filete dorado → nota 15 con calendario → filete 2px (46/44)
   const catIntro = (text: string, withRule: boolean, second = false) => (
     <>
@@ -493,7 +495,7 @@ export default function ActividadesPage() {
                     <img src={getCatImg(cat)} alt={cat} className="absolute inset-0 w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="font-playfair font-bold text-center" style={{ fontSize: 24, lineHeight: "31px", color: '#F3ECE4' }}>{cat}</span>
+                      <span className="font-playfair font-bold text-center" style={{ fontSize: 24, lineHeight: "31px", color: '#F3ECE4' }}>{catName(cat)}</span>
                     </div>
                   </button>
                 ))}
@@ -517,7 +519,7 @@ export default function ActividadesPage() {
               {/* Category title centered */}
               <div className="hero-title absolute inset-0 flex items-center justify-center" style={{ "--hero-dy": `${CAT_HERO_DY[selectedCat ?? ""] ?? 0}px` } as React.CSSProperties}>
                 <h2 className="font-playfair font-bold text-center drop-shadow-lg" style={{ fontSize: 40, lineHeight: 1.05, color: 'white', maxWidth: 340 }}>
-                  {selectedCat}
+                  {catName(selectedCat)}
                 </h2>
               </div>
               {/* Volver button bottom center */}

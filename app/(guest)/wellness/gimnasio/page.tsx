@@ -11,16 +11,20 @@ interface GymClass { id: number; name: string; description: string | null; price
 export default function GimnasioPage() {
   const router = useRouter();
   const [classes, setClasses] = useState<GymClass[]>([]);
+  const [classesLoaded, setClassesLoaded] = useState(false);
   const uiText = useUiTexts("ui-gimnasio");
   const [heroImg, setHeroImg] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/gym/classes").then(r => r.json()).then(d => setClasses(d.classes ?? []));
+    fetch("/api/gym/classes").then(r => r.json()).then(d => { setClasses(d.classes ?? []); setClassesLoaded(true); }).catch(() => setClassesLoaded(true));
     fetch("/api/familia").then(r => r.json()).then(d => {
       const hero = (d.programs ?? []).find((p: { type: string; image: string | null }) => p.type === "hero_gimnasio");
       setHeroImg(hero?.image ?? "/images/gimnasio.jpg");
     }).catch(() => setHeroImg("/images/gimnasio.jpg"));
   }, []);
+
+  // Aviso del Figma: interruptor activo en el admin, o no queda ninguna clase habilitada
+  const noClasses = uiText("Aviso sin actividades", "") || (classesLoaded && classes.length === 0 ? "No hay Actividades Disponibles" : "");
 
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
@@ -45,13 +49,13 @@ export default function GimnasioPage() {
 
           {/* Filete + título de sección (Figma) */}
           <div className="d-rule" style={{ borderTop: "2px solid #D7D2CB", marginTop: 30, marginBottom: 28 }} />
-          <h2 className="d-h2" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{uiText("Aviso sin actividades", "") ? uiText("Título sin actividades", "Actividades") : uiText("Título sección", "Actividades")}</h2>
-          {!uiText.loaded ? null : uiText("Aviso sin actividades", "") ? (
-            <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{uiText("Aviso sin actividades", "")}</p>
-          ) : classes.length > 0 ? (
-            <div className="flex flex-col gap-5 max-md:mt-[5px]">{classes.map(c => <GymCard key={c.id} c={c} />)}</div>
-          ) : (
+          <h2 className="d-h2" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B", textAlign: "center" }}>{noClasses ? uiText("Título sin actividades", "Actividades") : uiText("Título sección", "Actividades")}</h2>
+          {!uiText.loaded || !classesLoaded ? (
             <p className="text-[#9B9280] text-center py-6 text-[14px]">Cargando clases...</p>
+          ) : noClasses ? (
+            <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{noClasses}</p>
+          ) : (
+            <div className="flex flex-col gap-5 max-md:mt-[5px]">{classes.map(c => <GymCard key={c.id} c={c} />)}</div>
           )}
 
           {/* Reglamento de Higiene y Seguridad (Figma nov. 2026 — igual que Piscinas) */}

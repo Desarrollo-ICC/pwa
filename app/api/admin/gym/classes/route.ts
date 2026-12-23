@@ -42,6 +42,16 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ gymClass });
 }
 
+// Habilitar / deshabilitar sin tocar el resto del contenido
+export async function PUT(req: NextRequest) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const body = await req.json();
+  const [row] = await db.update(gymClasses).set({ active: !!body.active }).where(eq(gymClasses.id, body.id)).returning();
+  await logAction({ type: "admin", action: "toggle_active", module: "spa", actorName: session.user?.name, actorEmail: session.user?.email, details: `${body.active ? "Habilitó" : "Deshabilitó"} clase gym: ${row?.name ?? body.id}` });
+  return NextResponse.json({ row });
+}
+
 export async function DELETE(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

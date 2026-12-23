@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Pencil, Trash2, Plus, Save, X, ImagePlus, Loader2, Search } from "lucide-react";
 import Image from "next/image";
+import SectionTexts from "@/components/admin/SectionTexts";
 
 interface Item { id: number; restaurant: string; category: string; subcategory: string | null; name: string; description: string | null; price: string | null; active: boolean; }
 interface HeroProgram { id: number; type: string; image: string | null; }
@@ -133,6 +134,20 @@ export default function RestaurantesAdminClient({ initialItems, initialPrograms 
     await Promise.all(ids.map(id => fetch("/api/admin/restaurantes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, active }) })));
   };
 
+  // Renombrar una categoría o subcategoría de la carta (cambia todos sus ítems)
+  const handleRename = async (category: string, subcategory?: string | null) => {
+    const current = subcategory ?? category;
+    const to = prompt(subcategory ? `Nuevo nombre de la subcategoría “${current}”` : `Nuevo nombre de la categoría “${current}”`, current)?.trim();
+    if (!to || to === current) return;
+    const res = await fetch("/api/admin/restaurantes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rename: { restaurant: activeRest, category, subcategory: subcategory ?? undefined, to } }) });
+    if (!res.ok) { alert("Error al renombrar. Intenta de nuevo."); return; }
+    setItems(s => s.map(x => {
+      if (x.restaurant !== activeRest || x.category !== category) return x;
+      if (subcategory) return x.subcategory === subcategory ? { ...x, subcategory: to } : x;
+      return { ...x, category: to };
+    }));
+  };
+
   const handleDelete = async (id: number) => {
     if (!confirm("¿Eliminar este ítem?")) return;
     await fetch("/api/admin/restaurantes", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
@@ -142,6 +157,14 @@ export default function RestaurantesAdminClient({ initialItems, initialPrograms 
   return (
     <div className="p-6">
       <h1 className="text-[22px] font-bold text-gray-900 mb-6">Restaurantes</h1>
+
+      <SectionTexts
+        groups={[
+          { page: "ui-comer-y-beber", label: "Comer y Beber (índice)" },
+          { page: "ui-restaurantes", label: "Restaurantes" },
+          { page: "ui-arboleda-buffet", label: "Arboleda — Buffet" },
+        ]}
+      />
       <div className="flex gap-2 mb-6">
         {RESTAURANTS.map(r => (
           <button key={r} onClick={() => setActiveRest(r)} className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all ${activeRest === r ? "bg-[#1B4332] text-white" : "bg-white border border-gray-200 text-gray-600"}`}>
@@ -246,13 +269,33 @@ export default function RestaurantesAdminClient({ initialItems, initialPrograms 
         if (visible.length === 0) return null;
         return (
         <div key={cat} className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="font-semibold text-gray-700 text-[14px] uppercase tracking-wide">{cat}</h2>
-            <ActiveToggle active={catItems.some(i => i.active)} onChange={v => handleToggle(catItems.map(i => i.id), v)} />
+          <div className="flex items-center justify-between gap-3 mb-2">
+            <h2 className="font-semibold text-gray-700 text-[14px] uppercase tracking-wide flex items-center gap-1.5">
+              {cat}
+              <button onClick={() => handleRename(cat)} title="Renombrar categoría" className="p-1 text-gray-400 hover:text-gray-700"><Pencil size={12} /></button>
+            </h2>
+            <div className="flex items-center gap-3">
+              <ActiveToggle active={catItems.some(i => i.active)} onChange={v => handleToggle(catItems.map(i => i.id), v)} />
+              <button onClick={() => setEditing({ restaurant: activeRest, category: cat, active: true })} className="flex items-center gap-1 text-[#1B4332] border border-[#1B4332]/30 rounded-lg px-2.5 py-1 text-[12px] font-medium hover:bg-[#1B4332]/5">
+                <Plus size={13} /> Agregar
+              </button>
+            </div>
           </div>
           <div className="flex flex-col gap-2">
-            {visible.map(item => (
-              <div key={item.id} className={`bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3 ${item.active ? "" : "opacity-60"}`}>
+            {visible.map((item, idx) => (
+              <div key={item.id}>
+              {item.subcategory && item.subcategory !== visible[idx - 1]?.subcategory && (
+                <div className="flex items-center justify-between gap-2 mt-2 mb-1.5 px-1">
+                  <p className="text-[12px] font-semibold text-gray-500 flex items-center gap-1">
+                    {item.subcategory}
+                    <button onClick={() => handleRename(cat, item.subcategory)} title="Renombrar subcategoría" className="p-1 text-gray-400 hover:text-gray-700"><Pencil size={11} /></button>
+                  </p>
+                  <button onClick={() => setEditing({ restaurant: activeRest, category: cat, subcategory: item.subcategory, active: true })} className="flex items-center gap-1 text-[#1B4332] text-[12px] font-medium hover:underline">
+                    <Plus size={12} /> Agregar a {item.subcategory}
+                  </button>
+                </div>
+              )}
+              <div className={`bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex justify-between items-start gap-3 ${item.active ? "" : "opacity-60"}`}>
                 <div className="flex-1">
                   <p className="font-medium text-gray-900 text-[14px]">{item.name}</p>
                   {item.description && <p className="text-gray-400 text-[12px] mt-0.5 line-clamp-2">{item.description}</p>}
@@ -263,6 +306,7 @@ export default function RestaurantesAdminClient({ initialItems, initialPrograms 
                   <button onClick={() => setEditing(item)} className="p-1.5 rounded-lg hover:bg-gray-50 text-gray-400 hover:text-gray-700"><Pencil size={14} /></button>
                   <button onClick={() => handleDelete(item.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500"><Trash2 size={14} /></button>
                 </div>
+              </div>
               </div>
             ))}
           </div>

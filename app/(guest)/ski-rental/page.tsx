@@ -32,6 +32,9 @@ export default function SkiRentalPage() {
       .catch(() => setLoading(false));
   }, []);
 
+  // Aviso del Figma: interruptor activo en el admin, o no queda ningún ítem de arriendo habilitado
+  const offMsg = uiText("Aviso fuera de temporada", "") || (!loading && items.length === 0 ? "Servicio disponible sólo en temporada de ski." : "");
+
   return (
     <div className="min-h-svh bg-[#FFFBF3]">
 
@@ -50,10 +53,10 @@ export default function SkiRentalPage() {
       <div className="d-pt px-[30px] pt-[45px] pb-24 md:pb-12 md:max-w-[860px] md:mx-auto flex flex-col gap-5 md:gap-6">
         {(loading || !uiText.loaded) && <p className="text-[#9B9280] text-center py-10 text-[14px]">Cargando…</p>}
         {/* Fuera de temporada (interruptor en ui-ski-rental) */}
-        {!loading && uiText.loaded && uiText("Aviso fuera de temporada", "") && (
-          <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{uiText("Aviso fuera de temporada", "")}</p>
+        {!loading && uiText.loaded && offMsg && (
+          <p className="d-body" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: 1.4, color: "#54432B" }}>{offMsg}</p>
         )}
-        {!loading && uiText.loaded && !uiText("Aviso fuera de temporada", "") && (
+        {!loading && uiText.loaded && !offMsg && (
           <>
             {/* Intro (Figma) */}
             <p className="d-body whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 16, lineHeight: "21px", color: "#54432B" }}>
@@ -69,7 +72,7 @@ export default function SkiRentalPage() {
             )}
           </>
         )}
-        {uiText.loaded && !uiText("Aviso fuera de temporada", "") && GROUPS.map(g => {
+        {!loading && uiText.loaded && !offMsg && GROUPS.map(g => {
           const rows = items.filter(i => i.category === g.cat);
           if (!rows.length) return null;
           return <RentalGroupCard key={g.cat} title={uiText(`Título — ${g.cat}`, g.title)} rows={rows} />;

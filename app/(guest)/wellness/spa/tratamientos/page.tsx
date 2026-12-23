@@ -21,6 +21,7 @@ export default function SpaTratamientosPage() {
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState("");
   const [services, setServices] = useState<SpaService[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const uiText = useUiTexts("ui-tratamientos");
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [heroImg, setHeroImg] = useState<string | null>(null);
@@ -37,7 +38,7 @@ export default function SpaTratamientosPage() {
   }, [categories.join()]);
 
   useEffect(() => {
-    fetch("/api/spa/services").then(r => r.json()).then(d => setServices(d.services ?? []));
+    fetch("/api/spa/services").then(r => r.json()).then(d => { setServices(d.services ?? []); setLoaded(true); }).catch(() => setLoaded(true));
     fetch("/api/spa/schedules").then(r => r.json()).then(d => setSchedules(d.schedules ?? []));
     fetch("/api/familia").then(r => r.json()).then(d => {
       const hero = (d.programs ?? []).find((p: { type: string; image: string | null }) => p.type === "hero_spa");
@@ -59,7 +60,7 @@ export default function SpaTratamientosPage() {
               className={`shrink-0 subtab w-[105px] h-[43px] md:w-auto rounded-[6px] px-1 text-[15px] leading-[18px] text-[#FFFBF3] text-center transition-all ${activeCategory === cat ? "subtab-on font-medium" : "font-normal"}`}
               style={{ background: activeCategory === cat ? "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)" : undefined }}
             >
-              {cat}
+              {uiText(`Pestaña — ${cat}`, cat)}
             </button>
           ))}
         </div>
@@ -79,7 +80,7 @@ export default function SpaTratamientosPage() {
 
       {/* Contenido — Figma: todas las categorías en una sola página, separadas por filete; la barra superior salta a cada una */}
       <div className="px-[30px] pb-24 md:pb-12 flex flex-col md:max-w-[860px] md:mx-auto" style={{ paddingTop: 45 }}>
-        {categories.length === 0 && <p className="text-[#9B9280] text-center py-8 text-[14px]">Cargando servicios...</p>}
+        {categories.length === 0 && <p className="text-[#9B9280] text-center py-8 text-[14px]">{loaded ? "Sin información disponible aún." : "Cargando servicios..."}</p>}
         {categories.map((cat, idx) => (
           <section
             key={cat}
@@ -87,7 +88,7 @@ export default function SpaTratamientosPage() {
             className={`flex flex-col gap-5 ${idx > 0 ? "mt-[46px] pt-[44px] md:mt-[50px] md:pt-[50px] md:!border-t md:!border-[#D9D9D9]" : ""}`}
             style={idx > 0 ? { borderTop: "2px solid #D7D2CB", scrollMarginTop: 150 } : { scrollMarginTop: 150 }}
           >
-            <h2 className="d-h2 text-center whitespace-pre-line" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{SECTION_TITLE[cat] ?? cat}</h2>
+            <h2 className="d-h2 text-center whitespace-pre-line" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 32, lineHeight: "42px", color: "#54432B" }}>{uiText(`Título — ${cat}`, SECTION_TITLE[cat] ?? cat)}</h2>
             {services.filter(s => s.category === cat).map(service => (
               <TreatmentCard key={service.id} service={service} />
             ))}

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { LayoutDashboard, Sparkles, UtensilsCrossed, Mountain, Baby, BedDouble, Bell, Users, LogOut, Activity, Menu, X, CalendarDays, Settings, FileText } from "lucide-react";
+import { LayoutDashboard, Sparkles, UtensilsCrossed, Mountain, Baby, BedDouble, Bell, Users, LogOut, Activity, Menu, X, CalendarDays, Settings, FileText, Snowflake } from "lucide-react";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/admin/spa", label: "Spa & Gimnasio", icon: Sparkles, module: "spa", superadminOnly: false },
   { href: "/admin/restaurantes", label: "Restaurantes", icon: UtensilsCrossed, module: "restaurantes", superadminOnly: false },
   { href: "/admin/actividades", label: "Actividades", icon: Mountain, module: "actividades", superadminOnly: false },
+  { href: "/admin/ski", label: "Ski", icon: Snowflake, module: "actividades", superadminOnly: false },
   { href: "/admin/familia", label: "Familia y Niños", icon: Baby, module: "familia", superadminOnly: false },
   { href: "/admin/habitacion", label: "Mi Habitación", icon: BedDouble, module: "habitacion", superadminOnly: false },
   { href: "/admin/info-pages", label: "Páginas de Información", icon: FileText, module: null, superadminOnly: false },
