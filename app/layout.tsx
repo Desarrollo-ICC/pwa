@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Poltawski_Nowy } from "next/font/google";
 import InstallPrompt from "@/components/InstallPrompt";
 import "@fontsource/cooper-hewitt/400.css";
+import "@fontsource/cooper-hewitt/500.css";
 import "@fontsource/cooper-hewitt/600.css";
 import "@fontsource/cooper-hewitt/700.css";
 import "./globals.css";

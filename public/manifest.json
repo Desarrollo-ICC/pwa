@@ -4,7 +4,7 @@
   "description": "Tu guía digital en Hotel Termas de Chillán",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F0E8",
+  "background_color": "#FFFBF3",
   "theme_color": "#1B4332",
   "orientation": "portrait",
   "icons": [

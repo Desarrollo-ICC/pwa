@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { LinkAltIcon } from "@/components/FigmaIcons";
 import BottomNav from "@/components/BottomNav";
 import VolverButton from "@/components/VolverButton";
 
@@ -226,7 +227,7 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
 
         {/* Clima (Figma: card 381×124 r24, gradiente, textos #86BA86) */}
         {weather ? (
-          <div style={{ background: "linear-gradient(135deg, #215732 0%, #47835A 100%)", borderRadius: 24, height: 124, padding: "15px 18px 0" }}>
+          <div style={{ background: "linear-gradient(119deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)", borderRadius: 24, height: 124, padding: "15px 16px 0 18px" }}>
             <div className="flex items-start justify-between">
               <div>
                 <p style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontSize: 14, lineHeight: "15px", color: "#86BA86" }} className="-mb-[2px]">{csText("Título clima", "Clima en Chillán")}</p>
@@ -234,8 +235,8 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
                   {weather.temp}<span style={{ fontSize: 24, fontWeight: 400 }}>°c</span>
                 </p>
               </div>
-              <div className="flex items-center justify-center shrink-0" style={{ width: 59, height: 59, borderRadius: 12, background: "linear-gradient(135deg, #47835A 0%, #215732 100%)" }}>
-                <i className={`${weatherIcon(weather.code)} text-white`} style={{ fontSize: 28 }} />
+              <div className="flex items-center justify-center shrink-0" style={{ width: 59, height: 59, borderRadius: 12, background: "linear-gradient(180deg, rgba(255,251,243,0.10) 0%, rgba(255,251,243,0.40) 100%)", border: "1px solid #FFFBF3" }}>
+                <i className={`${weatherIcon(weather.code)} text-[#FFFBF3]`} style={{ fontSize: 40, lineHeight: 1 }} />
               </div>
             </div>
             <div className="-mt-[2px] mb-[7px]" style={{ borderTop: "1px solid #86BA86" }} />
@@ -254,8 +255,8 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
         {/* Botones compactos (Figma nov. 2026): Reporte y Mapa de Pistas → Nevados de Chillán */}
         <div className="flex flex-col items-center" style={{ gap: 45, marginTop: 44 }}>
           {[
-            { label: csText("Reporte texto", "Reporte de Pistas y Andariveles"), href: csText("Reporte URL", "https://www.nevadosdechillan.com/reporte-montana") },
-            { label: csText("Mapa texto", "Mapa de Pistas"), href: csText("Mapa URL", "") },
+            { wide: true, label: csText("Reporte texto", "Reporte de Pistas y Andariveles"), href: csText("Reporte URL", "https://www.nevadosdechillan.com/reporte-montana") },
+            { wide: false, label: csText("Mapa texto", "Mapa de Pistas"), href: csText("Mapa URL", "https://www.nevadosdechillan.com/mapas-de-pistas") },
           ].filter(x => x.href).map(x => (
             <a
               key={x.label}
@@ -263,8 +264,9 @@ function CentroDeSkiView({ onBack, skiActivities }: { onBack: () => void; skiAct
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center text-center active:opacity-80"
-              style={{ minHeight: 32, borderRadius: 25, padding: "0 31px", background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)", color: "#FFFBF3", fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20, lineHeight: 1.2 }}
+              style={{ minHeight: 32, borderRadius: 25, padding: x.wide ? "0 16px 0 12px" : "0 19px 0 12px", gap: x.wide ? 11 : 16, background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)", color: "#FFFBF3", fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20, lineHeight: 1.2 }}
             >
+              <LinkAltIcon size={17} className="shrink-0" />
               {x.label}
             </a>
           ))}

@@ -61,7 +61,7 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   --green-dark: #13311F;
   --green-medium: #2D6A4F;
   --green-light: #52B788;
-  --cream: #F5F0E8;
+  --cream: #FFFBF3;
   --cream-light: #FFFDF6;
   --cream-dark: #EDE6D8;
   --cream-border: #E0D8CC;
@@ -120,7 +120,7 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
 
 @layer base {
   html {
-    background-color: #F5F0E8;
+    background-color: #FFFBF3;
     -webkit-tap-highlight-color: transparent;
     min-height: 100svh;
   }
@@ -128,7 +128,7 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   body {
     font-family: "Cooper Hewitt", system-ui, sans-serif;
     font-size: 18px;
-    background-color: #F5F0E8;
+    background-color: #FFFBF3;
     color: #1a1a1a;
     width: 100%;
     margin: 0;
@@ -146,7 +146,7 @@ span[class^="fi-bs-"]::before, span[class*=" fi-bs-"]::before {
   @media (min-width: 768px) {
     html {
       display: block;
-      background-color: #F5F0E8;
+      background-color: #FFFBF3;
       background-image: none;
     }
     body {

@@ -7,12 +7,15 @@ import React from "react";
 // - líneas que empiezan con "1. " → lista numerada
 // - resto → párrafos (respeta líneas en blanco)
 
-function inline(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+// **texto** → Bold; __texto__ → Semibold (el Figma usa ambos pesos; mismo color que el párrafo)
+export function inline(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
   return parts.map((p, i) =>
     p.startsWith("**") && p.endsWith("**")
-      ? <strong key={i} className="font-bold text-[#3D2B1F]">{p.slice(2, -2)}</strong>
-      : <React.Fragment key={i}>{p}</React.Fragment>
+      ? <strong key={i} className="font-bold">{p.slice(2, -2)}</strong>
+      : p.startsWith("__") && p.endsWith("__")
+        ? <strong key={i} className="font-semibold">{p.slice(2, -2)}</strong>
+        : <React.Fragment key={i}>{p}</React.Fragment>
   );
 }
 

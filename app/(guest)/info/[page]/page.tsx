@@ -6,7 +6,8 @@ import BottomNav from "@/components/BottomNav";
 import VolverButton from "@/components/VolverButton";
 import HeroImage from "@/components/HeroImage";
 import { ChevronRight } from "lucide-react";
-import RichText from "@/components/RichText";
+import RichText, { inline } from "@/components/RichText";
+import { LinkAltIcon, DownloadIcon } from "@/components/FigmaIcons";
 
 interface Block {
   id: number; page: string; pageTitle: string; block: string;
@@ -362,7 +363,7 @@ function BlockView({ b, emergency, loose, titleBlank, h3Mb, tight, page = "" }: 
   if (b.block === "intro") {
     return (
       <p className="d-body text-[#54432B] text-[16px] leading-[21px] whitespace-pre-line" style={{ fontFamily: "'Cooper Hewitt', sans-serif" }}>
-        {b.content}
+        {inline(b.content ?? "")}
       </p>
     );
   }
@@ -425,18 +426,21 @@ function BlockView({ b, emergency, loose, titleBlank, h3Mb, tight, page = "" }: 
     return <div className="md:!my-[30px] md:!border-t md:!border-[#D9D9D9]" style={{ borderTop: "2px solid #D7D2CB", marginTop: 26, marginBottom: page === "check-in" ? 24 : 26 }} />;
   }
 
-  // Botón verde de enlace externo (Figma: "Botón verde 2" ancho completo, gradiente, texto Medium 20)
+  // Botón verde de enlace (Figma: "Botón verde 2", gradiente, texto Medium 20 y pictograma a 12px del borde:
+  // "enlace-alt" si abre un sitio externo, "descargar" si entrega un archivo)
   if (b.block === "button") {
+    const isFile = /\.(pdf|jpe?g|png|webp)(\?|$)/i.test(b.content ?? "");
     return (
       <a
         href={b.content ?? "#"}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex w-fit mx-auto items-center justify-center text-center active:opacity-80"
+        className={`flex w-fit mx-auto items-center text-center active:opacity-80 ${isFile ? "justify-start" : "justify-center"}`}
         style={{
           minHeight: 32,
           borderRadius: 25,
-          padding: "0 32px",
+          padding: isFile ? "0 20px 0 13px" : "0 18px 0 12px",
+          gap: isFile ? 14 : 15,
           minWidth: page === "como-llegar" ? 225 : undefined,
           background: "linear-gradient(90deg, #215732 0%, #47835A 50%, #215732 100%)",
           color: "#FFFBF3",
@@ -446,6 +450,7 @@ function BlockView({ b, emergency, loose, titleBlank, h3Mb, tight, page = "" }: 
           lineHeight: 1.2,
         }}
       >
+        {isFile ? <DownloadIcon size={19} className="shrink-0" /> : <LinkAltIcon size={17} className="shrink-0" />}
         {b.title}
       </a>
     );

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { BellRingIcon } from "@/components/FigmaIcons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -269,7 +270,7 @@ export default function HomePage() {
               <p className="absolute text-[#FFFBF3]" style={{ left: 19, top: 28, fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 48, lineHeight: "60px" }}>
                 {weather.temp}<span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 400, fontSize: 24 }}>°c</span>
               </p>
-              <span className="absolute flex items-center justify-center rounded-[12px]" style={{ right: 16, top: 15, width: 59, height: 59, background: "linear-gradient(180deg, #47835A 0%, #86BA86 100%)" }}>
+              <span className="absolute flex items-center justify-center rounded-[12px]" style={{ right: 16, top: 15, width: 59, height: 59, background: "linear-gradient(180deg, rgba(255,251,243,0.10) 0%, rgba(255,251,243,0.40) 100%)", border: "1px solid #FFFBF3" }}>
                 <i className={`${weatherIcon(weather.code)} text-[#FFFBF3]`} style={{ fontSize: 40, lineHeight: 1 }} />
               </span>
               <div className="absolute flex justify-between" style={{ left: 16, right: 13, top: 94, fontSize: 14, lineHeight: "15px", color: "#86BA86" }}>
@@ -285,7 +286,7 @@ export default function HomePage() {
               <p className="absolute text-[#FFFBF3]" style={{ left: 17, top: 24, fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, fontSize: 44, lineHeight: "52px" }}>
                 {weather.temp}<span style={{ fontFamily: "'Cooper Hewitt', sans-serif", fontWeight: 500, fontSize: 20 }}>°c</span>
               </p>
-              <span className="absolute flex items-center justify-center rounded-[12px]" style={{ right: 13, top: 18, width: 46, height: 46, background: "linear-gradient(180deg, #47835A 0%, #86BA86 100%)" }}>
+              <span className="absolute flex items-center justify-center rounded-[12px]" style={{ right: 13, top: 18, width: 46, height: 46, background: "linear-gradient(180deg, rgba(255,251,243,0.10) 0%, rgba(255,251,243,0.40) 100%)", border: "1px solid #FFFBF3" }}>
                 <i className={`${weatherIcon(weather.code)} text-[#FFFBF3]`} style={{ fontSize: 30, lineHeight: 1 }} />
               </span>
               <span className="absolute" style={{ left: 17, right: 13, top: 75, height: 1, background: "#86BA86" }} />
@@ -380,7 +381,7 @@ function AlertsCard({ alerts, ui }: { alerts: Alert[]; ui: Record<string, string
       style={{ boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}
     >
       <span className={`flex items-center justify-center shrink-0 w-12 h-12 md:w-[46px] md:h-[46px] rounded-[4px] md:rounded-[12px] md:mt-1 ${on ? "bg-[#FFFBF3]" : ""}`} style={on ? undefined : { border: "1px solid #DB7C59" }}>
-        <i className="fi-ts-bell-ring" style={{ fontSize: 26, color: "#DB7C59", lineHeight: 1 }} />
+        <BellRingIcon size={26} style={{ color: "#DB7C59" }} />
       </span>
       <span className="flex-1 block">
         <span className="block text-[20px] leading-6 md:text-[24px] md:leading-[30px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, color: on ? "#FFFBF3" : "#DB7C59" }}>

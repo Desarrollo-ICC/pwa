@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { AngleUpIcon } from "@/components/FigmaIcons";
 
 // Feedback DSÑ 06-08: se prescinde de la botonera inferior.
 // En su lugar, botón sticky "Subir" (Figma: componente "Volver Arriba") presente en toda la PWA.
@@ -10,7 +11,7 @@ export default function BottomNav() {
   useEffect(() => {
     const scrolled = () =>
       Math.max(window.scrollY, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
-    const onScroll = () => setVisible(scrolled() > 250);
+    const onScroll = () => setVisible(scrolled() > 24);
     onScroll();
     // captura: también detecta scroll de contenedores internos
     document.addEventListener("scroll", onScroll, { passive: true, capture: true });
@@ -32,17 +33,18 @@ export default function BottomNav() {
         document.body.scrollTo?.({ top: 0, behavior: "smooth" });
       }}
       aria-label="Volver arriba"
-      className="fixed z-40 flex items-center justify-center rounded-full shadow-md active:opacity-80"
+      className="fixed z-40 flex items-center justify-center rounded-full active:opacity-80"
       style={{
-        right: 16,
+        // Figma "Volver Arriba": 32×32, a 13px del borde, gradiente del "Botón verde", flecha 18 #FFFBF3
+        right: 13,
         bottom: "max(20px, env(safe-area-inset-bottom))",
         width: 32,
         height: 32,
-        backgroundColor: "#1B4332",
-        border: "1px solid rgba(255,255,255,0.25)",
+        background: "linear-gradient(105deg, #215732 0%, #47835A 50%, #215732 100%)",
+        color: "#FFFBF3",
       }}
     >
-      <i className="fi-rs-angle-up text-white" style={{ fontSize: 13, lineHeight: 1 }} />
+      <AngleUpIcon size={18} />
     </button>,
     document.body
   );

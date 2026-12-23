@@ -161,9 +161,10 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
 // Card de trago/plato (Figma nov. 2026: sin desplegable — bg #F3ECE4 r12, título Poltawski Bold 20,
 // descripción Cooper Hewitt 16, filete #D7D2CB y precio dorado 15 alineado a la derecha)
 // `tight`: la Carta de escritorio del Figma usa cards de 150 (3px menos) separadas por 50
-// Cabecera móvil según Figma: La Grieta titula "Licores" la carta de destilados; algunos títulos van 4px más arriba
-const HERO_TITLE: Record<string, string> = { "la-grieta/destilados-y-licores": "Licores" };
-const HERO_DY: Record<string, number> = { "la-grieta/destilados-y-licores": -4, "arboleda/otras-bebidas": -4, "arboleda/buffet": -4, "arboleda/carta": -4 };
+// Cabecera móvil según Figma: algunos títulos van 4px más arriba.
+// (El Figma titulaba "Licores" la carta de destilados de La Grieta: era un error, va "Destilados y Licores".)
+const HERO_TITLE: Record<string, string> = {};
+const HERO_DY: Record<string, number> = { "arboleda/otras-bebidas": -4, "arboleda/buffet": -4, "arboleda/carta": -4 };
 
 function DrinkCard({ item, tight }: { item: Item; tight?: boolean }) {
   return (
