@@ -50,7 +50,6 @@ const LINK_IMG: Record<string, string> = {
   "/info/programa-viajero":         "/images/login-bg.jpg",
   "/info/plan-invierno":            "/images/actividades.jpg",
   "/info/preparativos":             "/images/actividades.jpg",
-  "/info/estacionamientos":         "/images/home-hero.jpg",
 };
 
 // Bloques cuyo texto usa interlineado 24px en el Figma (line-height 150%); el resto va a 21px.

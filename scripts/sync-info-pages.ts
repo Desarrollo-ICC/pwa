@@ -55,7 +55,6 @@ text('Late Check-Out:', 'Sujeto a Disponibilidad*\n- **Hasta las 16:00 hrs.:** 5
 link('Programa del Viajero', '/info/programa-viajero');
 link('Plan de Invierno', '/info/plan-invierno');
 link('Preparativos para el Ascenso', '/info/preparativos');
-link('Estacionamientos', '/info/estacionamientos');
 
 // ══ PROGRAMA DEL VIAJERO ══
 P('programa-viajero', 'Programa del Viajero');
@@ -83,11 +82,6 @@ hero('/images/fig-check-in.jpg');
 text('Seguridad en la Ruta:', 'Por las condiciones de la montaña, es obligatorio el uso de cadenas en su vehículo para garantizar un trayecto seguro hacia el hotel.');
 text('Vestimenta adecuada', 'Le sugerimos vestir por capas y contar con ropa técnica impermeable, guantes y protección solar. Si desea disfrutar de nuestras aguas, no olvide su traje de baño.');
 text('Equipamiento', 'En el hotel disponemos de un servicio de arriendo de equipos de ski y snowboard, por lo que no es estrictamente necesario traer los suyos.');
-
-// ══ ESTACIONAMIENTOS ══
-P('estacionamientos', 'Estacionamientos');
-hero('/images/fig-check-in.jpg');
-section('Estacionamientos', 'Contamos con estacionamiento en el Nivel -1 del Edificio Conference. Contamos con Accesibilidad y espacios aptos para electromovilidad.');
 
 // ══ USO DE LLAVES (placeholder in Figma) ══
 P('uso-llaves', 'Uso de Llaves y Cerraduras');

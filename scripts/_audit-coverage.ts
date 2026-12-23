@@ -50,7 +50,6 @@ const MAP: [string, string, string][] = [
   ['PWA- Programa Del Viajero','/info/programa-viajero','info_pages:programa-viajero'],
   ['PWA- Plan de Invierno','/info/plan-invierno','info_pages:plan-invierno'],
   ['PWA- Preparativos','/info/preparativos','info_pages:preparativos'],
-  ['PWA- Estacionamientos','/info/estacionamientos','info_pages:estacionamientos'],
   ['PWA- Uso de LLaves','/info/uso-llaves','info_pages:uso-llaves'],
   ['PWA- Guardería','/info/guarderia','info_pages:guarderia'],
   ['PWA- Habitación','/habitacion','room_info(11 secciones)'],
