@@ -175,3 +175,15 @@ export const systemSettings = pgTable("system_settings", {
   value: text("value"),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Diccionario de traducciones de la PWA de huéspedes: texto fuente en español → inglés / portugués.
+// Lo aplica components/DomTranslator sobre el texto en pantalla. `auto` = traducción automática (DeepL).
+export const i18nStrings = pgTable("i18n_strings", {
+  id: serial("id").primaryKey(),
+  lang: varchar("lang", { length: 5 }).notNull(),      // 'en' | 'pt'
+  hash: varchar("hash", { length: 32 }).notNull(),     // md5 del texto fuente
+  source: text("source").notNull(),
+  text: text("text").notNull(),
+  auto: boolean("auto").notNull().default(false),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});

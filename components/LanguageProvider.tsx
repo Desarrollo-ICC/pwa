@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import es from "@/messages/es.json";
 import en from "@/messages/en.json";
 import pt from "@/messages/pt.json";
+import DomTranslator from "@/components/DomTranslator";
 
 export type Locale = "es" | "en" | "pt";
 
@@ -50,6 +51,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale, t }}>
+      <DomTranslator locale={locale} />
       {children}
     </LanguageContext.Provider>
   );
