@@ -239,7 +239,7 @@ export default function HomePage() {
               <Link key={link.href} href={link.href} className="block md:w-[145px]">
                 <div className="rounded-2xl md:rounded-[12px] flex flex-col items-center gap-[min(10px,2.26vw)] pt-[min(9px,2.04vw)] md:gap-[13px] md:pt-[10px] active:scale-95 transition-transform justify-center w-full aspect-square overflow-hidden" style={{ background: "linear-gradient(180deg, #215732 0%, #47835A 50%, #215732 100%)", boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}>
                   <i className={`${link.iconClass} text-white text-[min(38px,8.6vw)] h-[min(38px,8.6vw)] leading-[min(38px,8.6vw)] md:text-[48px] md:h-[48px] md:leading-[48px]`} />
-                  <span className="text-white text-center px-[min(4px,0.9vw)] text-[min(14px,3.17vw)] leading-[min(18px,4.07vw)] md:text-[20px] md:leading-[23px] md:max-w-[125px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, color: "#FFFBF3" }}>{link.label}</span>
+                  <span className="text-white text-center px-[min(4px,0.9vw)] text-[min(14px,3.17vw)] leading-[min(18px,4.07vw)] md:text-[20px] md:leading-[23px] md:px-0 md:max-w-[120px]" style={{ fontFamily: "'Cooper Hewitt', system-ui, sans-serif", fontWeight: 500, color: "#FFFBF3" }}>{link.label}</span>
                 </div>
               </Link>
             ))}
