@@ -31,5 +31,8 @@ import { infoPages as T } from '../lib/db/schema';
     const rows = await db.update(T).set({ active: true }).where(and(eq(T.page, page), eq(T.block, 'switch'), eq(T.title, title))).returning();
     console.log(`${page} · ${title} → ${rows.length ? 'activo' : 'NO existe'}`);
   }
+  // Guardería: título de cabecera como en el Figma
+  const g = await db.update(T).set({ pageTitle: 'Guardería de Niños' }).where(eq(T.page, 'guarderia')).returning();
+  console.log(`guarderia · título → Guardería de Niños (${g.length} bloques)`);
   process.exit(0);
 })();
