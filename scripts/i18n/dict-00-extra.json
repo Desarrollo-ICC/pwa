@@ -1,34 +1,232 @@
 [
- { "es": "Bienvenido", "en": "Welcome", "pt": "Bem-vindo" },
- { "es": "Bienvenida", "en": "Welcome", "pt": "Bem-vinda" },
- { "es": "Bienvenido/a", "en": "Welcome", "pt": "Bem-vindo(a)" },
- { "es": "Cargando…", "en": "Loading…", "pt": "Carregando…" },
- { "es": "Cargando...", "en": "Loading...", "pt": "Carregando..." },
- { "es": "Cargando clases...", "en": "Loading classes...", "pt": "Carregando aulas..." },
- { "es": "Sin información disponible aún.", "en": "No information available yet.", "pt": "Ainda não há informações disponíveis." },
- { "es": "Próximamente actividades disponibles", "en": "Activities coming soon", "pt": "Atividades disponíveis em breve" },
- { "es": "No Disponible", "en": "Not Available", "pt": "Indisponível" },
- { "es": "No Hay Alertas", "en": "No Alerts", "pt": "Sem Alertas" },
- { "es": "Todo está en orden.", "en": "Everything is in order.", "pt": "Está tudo em ordem." },
- { "es": "Alertas Activas", "en": "Active Alerts", "pt": "Alertas Ativos" },
- { "es": "Presiona aquí para ver las alertas.", "en": "Tap here to see the alerts.", "pt": "Toque aqui para ver os alertas." },
- { "es": "Volver arriba", "en": "Back to top", "pt": "Voltar ao topo" },
- { "es": "Cambiar idioma", "en": "Change language", "pt": "Mudar idioma" },
- { "es": "Anterior", "en": "Previous", "pt": "Anterior" },
- { "es": "Siguiente", "en": "Next", "pt": "Próximo" },
- { "es": "Sensación:", "en": "Feels like:", "pt": "Sensação:" },
- { "es": "Humedad:", "en": "Humidity:", "pt": "Umidade:" },
- { "es": "Viento:", "en": "Wind:", "pt": "Vento:" },
- { "es": "Ene", "en": "Jan", "pt": "Jan" },
- { "es": "Feb", "en": "Feb", "pt": "Fev" },
- { "es": "Mar", "en": "Mar", "pt": "Mar" },
- { "es": "Abr", "en": "Apr", "pt": "Abr" },
- { "es": "May", "en": "May", "pt": "Mai" },
- { "es": "Jun", "en": "Jun", "pt": "Jun" },
- { "es": "Jul", "en": "Jul", "pt": "Jul" },
- { "es": "Ago", "en": "Aug", "pt": "Ago" },
- { "es": "Sep", "en": "Sep", "pt": "Set" },
- { "es": "Oct", "en": "Oct", "pt": "Out" },
- { "es": "Nov", "en": "Nov", "pt": "Nov" },
- { "es": "Dic", "en": "Dec", "pt": "Dez" }
+ {
+  "es": "Bienvenido",
+  "en": "Welcome",
+  "pt": "Bem-vindo"
+ },
+ {
+  "es": "Bienvenida",
+  "en": "Welcome",
+  "pt": "Bem-vinda"
+ },
+ {
+  "es": "Bienvenido/a",
+  "en": "Welcome",
+  "pt": "Bem-vindo(a)"
+ },
+ {
+  "es": "Cargando…",
+  "en": "Loading…",
+  "pt": "Carregando…"
+ },
+ {
+  "es": "Cargando...",
+  "en": "Loading...",
+  "pt": "Carregando..."
+ },
+ {
+  "es": "Cargando clases...",
+  "en": "Loading classes...",
+  "pt": "Carregando aulas..."
+ },
+ {
+  "es": "Sin información disponible aún.",
+  "en": "No information available yet.",
+  "pt": "Ainda não há informações disponíveis."
+ },
+ {
+  "es": "Próximamente actividades disponibles",
+  "en": "Activities coming soon",
+  "pt": "Atividades disponíveis em breve"
+ },
+ {
+  "es": "No Disponible",
+  "en": "Not Available",
+  "pt": "Indisponível"
+ },
+ {
+  "es": "No Hay Alertas",
+  "en": "No Alerts",
+  "pt": "Sem Alertas"
+ },
+ {
+  "es": "Todo está en orden.",
+  "en": "Everything is in order.",
+  "pt": "Está tudo em ordem."
+ },
+ {
+  "es": "Alertas Activas",
+  "en": "Active Alerts",
+  "pt": "Alertas Ativos"
+ },
+ {
+  "es": "Presiona aquí para ver las alertas.",
+  "en": "Tap here to see the alerts.",
+  "pt": "Toque aqui para ver os alertas."
+ },
+ {
+  "es": "Volver arriba",
+  "en": "Back to top",
+  "pt": "Voltar ao topo"
+ },
+ {
+  "es": "Cambiar idioma",
+  "en": "Change language",
+  "pt": "Mudar idioma"
+ },
+ {
+  "es": "Anterior",
+  "en": "Previous",
+  "pt": "Anterior"
+ },
+ {
+  "es": "Siguiente",
+  "en": "Next",
+  "pt": "Próximo"
+ },
+ {
+  "es": "Sensación:",
+  "en": "Feels like:",
+  "pt": "Sensação:"
+ },
+ {
+  "es": "Humedad:",
+  "en": "Humidity:",
+  "pt": "Umidade:"
+ },
+ {
+  "es": "Viento:",
+  "en": "Wind:",
+  "pt": "Vento:"
+ },
+ {
+  "es": "Ene",
+  "en": "Jan",
+  "pt": "Jan"
+ },
+ {
+  "es": "Feb",
+  "en": "Feb",
+  "pt": "Fev"
+ },
+ {
+  "es": "Mar",
+  "en": "Mar",
+  "pt": "Mar"
+ },
+ {
+  "es": "Abr",
+  "en": "Apr",
+  "pt": "Abr"
+ },
+ {
+  "es": "May",
+  "en": "May",
+  "pt": "Mai"
+ },
+ {
+  "es": "Jun",
+  "en": "Jun",
+  "pt": "Jun"
+ },
+ {
+  "es": "Jul",
+  "en": "Jul",
+  "pt": "Jul"
+ },
+ {
+  "es": "Ago",
+  "en": "Aug",
+  "pt": "Ago"
+ },
+ {
+  "es": "Sep",
+  "en": "Sep",
+  "pt": "Set"
+ },
+ {
+  "es": "Oct",
+  "en": "Oct",
+  "pt": "Out"
+ },
+ {
+  "es": "Nov",
+  "en": "Nov",
+  "pt": "Nov"
+ },
+ {
+  "es": "Dic",
+  "en": "Dec",
+  "pt": "Dez"
+ },
+ {
+  "es": "No hay eventos próximos.",
+  "en": "No upcoming events.",
+  "pt": "Não há eventos próximos."
+ },
+ {
+  "es": "Cargando actividades…",
+  "en": "Loading activities…",
+  "pt": "Carregando atividades…"
+ },
+ {
+  "es": "Cargando menú...",
+  "en": "Loading menu...",
+  "pt": "Carregando cardápio..."
+ },
+ {
+  "es": "Cargando servicios...",
+  "en": "Loading services...",
+  "pt": "Carregando serviços..."
+ },
+ {
+  "es": "Sin ítems en esta carta.",
+  "en": "No items on this menu.",
+  "pt": "Não há itens neste cardápio."
+ },
+ {
+  "es": "Para más información, acércate al mesón",
+  "en": "For more information, stop by the desk",
+  "pt": "Para mais informações, dirija-se ao balcão"
+ },
+ {
+  "es": "General",
+  "en": "General",
+  "pt": "Geral"
+ },
+ {
+  "es": "Instala la app: toca el ícono compartir y luego \"Agregar a pantalla de inicio\"",
+  "en": "Install the app: tap the share icon, then \"Add to Home Screen\"",
+  "pt": "Instale o app: toque no ícone de compartilhar e depois em \"Adicionar à Tela de Início\""
+ },
+ {
+  "es": "Instala la app en tu teléfono para acceso rápido",
+  "en": "Install the app on your phone for quick access",
+  "pt": "Instale o app no seu celular para acesso rápido"
+ },
+ {
+  "es": "Ahora no",
+  "en": "Not now",
+  "pt": "Agora não"
+ },
+ {
+  "es": "Instalar",
+  "en": "Install",
+  "pt": "Instalar"
+ },
+ {
+  "es": "Compartir",
+  "en": "Share",
+  "pt": "Compartilhar"
+ },
+ {
+  "es": "Agregar a inicio",
+  "en": "Add to Home",
+  "pt": "Adicionar ao Início"
+ },
+ {
+  "es": "Cerrar",
+  "en": "Close",
+  "pt": "Fechar"
+ }
 ]
