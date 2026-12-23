@@ -7,6 +7,7 @@ import VolverButton from "@/components/VolverButton";
 import HeroImage from "@/components/HeroImage";
 import { useUiTexts } from "@/components/useUiTexts";
 import { ChevronRight } from "lucide-react";
+import { AluncoLogo } from "@/components/FigmaIcons";
 
 interface Schedule { venue: string; hours: string; }
 
@@ -58,7 +59,12 @@ export default function SpaPage() {
         <HeroImage src={heroImg} alt="Spa Alunco" />
         <div className="absolute inset-0 bg-black/40" />
         <div className="hero-title absolute inset-0 flex items-center justify-center">
-          <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1 }}>{uiText("Título", "Spa Alunco")}</h1>
+          {/* Figma: logo "ALUNCO" (380×35 sobre 442). Si el admin cambia el título, se muestra el texto. */}
+          {uiText("Título", "Spa Alunco") === "Spa Alunco" ? (
+            <h1 className="w-full flex justify-center" style={{ color: "#FFFBF3" }}><AluncoLogo className="block h-auto" style={{ width: "min(86%, 380px)" }} /></h1>
+          ) : (
+            <h1 className="text-white font-bold text-center drop-shadow-lg" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontSize: 40, lineHeight: 1 }}>{uiText("Título", "Spa Alunco")}</h1>
+          )}
         </div>
         <div className="hero-volver absolute bottom-6 left-0 right-0 flex justify-center">
           <VolverButton />

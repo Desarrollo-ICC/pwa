@@ -228,5 +228,10 @@
   "es": "Cerrar",
   "en": "Close",
   "pt": "Fechar"
+ },
+ {
+  "es": "No hay Alertas",
+  "en": "No Alerts",
+  "pt": "Sem Alertas"
  }
 ]

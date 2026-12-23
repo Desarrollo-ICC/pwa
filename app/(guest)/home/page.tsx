@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BellRingIcon } from "@/components/FigmaIcons";
+import { BellIcon, BellRingIcon } from "@/components/FigmaIcons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -367,12 +367,12 @@ export default function HomePage() {
 
 
 // Tarjeta de alertas (Figma: componente "Alertas" mobile 381×70 y "Alertas Desktop" 388×112).
-// Sin alertas → "No Hay Alertas / Todo está en orden."; con alertas → "Alertas Activas" que se despliega al presionar.
+// Sin alertas → "No hay Alertas / Todo está en orden." con la campana simple y recuadro cuadrado; con alertas → "Alertas Activas" que se despliega al presionar.
 function AlertsCard({ alerts, ui }: { alerts: Alert[]; ui: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const on = alerts.length > 0;
   const fg = on ? "#FFFBF3" : "#54432B";
-  const noTitle = ui["Sin alertas"] && ui["Sin alertas"] !== "No hay Alertas" ? ui["Sin alertas"] : "No Hay Alertas";
+  const noTitle = ui["Sin alertas"] && ui["Sin alertas"] !== "No Hay Alertas" ? ui["Sin alertas"] : "No hay Alertas";
   return (
     <button
       type="button"
@@ -380,8 +380,8 @@ function AlertsCard({ alerts, ui }: { alerts: Alert[]; ui: Record<string, string
       className={`w-full text-left rounded-[12px] flex items-start min-h-[70px] md:min-h-[112px] gap-4 md:gap-[11px] pl-[10px] pr-[18px] py-[10px] md:pl-[14px] md:pr-4 md:pt-[27px] md:pb-5 ${on ? "bg-[#DB7C59]" : "bg-[#F3ECE4] cursor-default"}`}
       style={{ boxShadow: "2px 3px 5px rgba(0,0,0,0.10)" }}
     >
-      <span className={`flex items-center justify-center shrink-0 w-12 h-12 md:w-[46px] md:h-[46px] rounded-[4px] md:rounded-[12px] md:mt-1 ${on ? "bg-[#FFFBF3]" : ""}`} style={on ? undefined : { border: "1px solid #DB7C59" }}>
-        <BellRingIcon size={26} style={{ color: "#DB7C59" }} />
+      <span className={`flex items-center justify-center shrink-0 w-12 h-12 md:w-[46px] md:h-[46px] rounded-[4px] md:mt-1 ${on ? "bg-[#FFFBF3] md:rounded-[12px]" : ""}`} style={on ? undefined : { border: "1px solid #DB7C59" }}>
+        {on ? <BellRingIcon size={26} style={{ color: "#DB7C59" }} /> : <BellIcon size={26} style={{ color: "#DB7C59" }} />}
       </span>
       <span className="flex-1 block">
         <span className="block text-[20px] leading-6 md:text-[24px] md:leading-[30px]" style={{ fontFamily: "'Poltawski Nowy', Georgia, serif", fontWeight: 700, color: on ? "#FFFBF3" : "#DB7C59" }}>
