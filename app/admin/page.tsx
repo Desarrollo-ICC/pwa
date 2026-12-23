@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import AdminShell from "@/components/admin/AdminShell";
+import SectionTexts from "@/components/admin/SectionTexts";
 import { db } from "@/lib/db";
 import { spaServices, restaurantItems, activities, alerts } from "@/lib/db/schema";
 import { count, eq } from "drizzle-orm";
@@ -40,6 +41,18 @@ export default async function AdminDashboard() {
             </p>
           </div>
         </div>
+
+        {role === "superadmin" && (
+          <SectionTexts
+            title="Nombres de las secciones (Home y menú)"
+            groups={[
+              { page: "ui-home", label: "Home: accesos y textos" },
+              { page: "ui-global", label: "Textos globales" },
+              { page: "informacion-general", label: "Menú Información General", pageTitle: true },
+              { page: "mi-estadia", label: "Menú Mi Estadía", pageTitle: true },
+            ]}
+          />
+        )}
 
         {/* Stats grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">

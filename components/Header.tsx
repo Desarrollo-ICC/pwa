@@ -83,6 +83,19 @@ export default function Header({ transparent = false, minimal = false }: HeaderP
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // Nombres de las secciones editables en el admin (accesos del Home, ui-home): el menú usa los mismos
+  const [names, setNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (minimal) return;
+    fetch("/api/info-pages?page=ui-home")
+      .then(r => r.json())
+      .then(d => {
+        const m: Record<string, string> = {};
+        for (const b of d.blocks ?? []) if (b.block === "link" && b.title && b.content) m[b.content] = b.title;
+        setNames(m);
+      })
+      .catch(() => {});
+  }, [minimal]);
 
   const bg = transparent ? "bg-transparent" : "bg-[#0E371B]";
 
@@ -114,7 +127,7 @@ export default function Header({ transparent = false, minimal = false }: HeaderP
           </Link>
           <nav className={`absolute left-1/2 -translate-x-1/2 items-center w-max ${minimal ? "hidden" : "flex"}`} style={{ gap: "clamp(16px, calc(4.3vw - 33px), 50px)" }}>
             {NAV_ITEMS.map(item => {
-              const label = t(item.labelKey);
+              const label = names[item.href] ?? t(item.labelKey);
               // Figma: los nombres largos van en dos líneas (Comer y / Beber, Experiencias y / Actividades, Información / General)
               const maxWidth = label.length >= 20 ? 111 : label.length >= 16 ? 95 : label.length >= 13 ? 64 : undefined;
               return (
@@ -149,7 +162,7 @@ export default function Header({ transparent = false, minimal = false }: HeaderP
                   className="relative flex items-center gap-5 px-6 py-[18px] active:bg-white/10"
                 >
                   <i className={`${item.iconClass} text-white shrink-0`} style={{ fontSize: 22 }} />
-                  <span className="text-white font-playfair text-[20px]">{t(item.labelKey)}</span>
+                  <span className="text-white font-playfair text-[20px]">{names[item.href] ?? t(item.labelKey)}</span>
                   <span className="absolute bottom-0 left-6 right-6 h-px bg-white/20" />
                 </Link>
               ))}
