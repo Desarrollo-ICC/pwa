@@ -69,7 +69,7 @@ export default function RestaurantCategoryPage({ params }: { params: Promise<{ r
           Figma: solo en cartas tipo card (Coctelería, Comida); Vinos/Destilados/Otras Bebidas no la llevan. */}
       {Object.keys(bySub).length > 1 && catItems.some(i => i.description) && (
         <div className="bg-[#215732] sticky top-[85px] md:top-[85px] z-40" style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
-          <div className="flex items-center gap-[10px] h-[56px] md:h-[65px] overflow-x-auto no-scrollbar px-[30px] md:justify-center">
+          <div className="flex items-center gap-[10px] h-[56px] md:h-[65px] overflow-x-auto no-scrollbar px-[30px] md:[justify-content:safe_center]">
             {Object.keys(bySub).map(sub => (
               <button
                 key={sub}

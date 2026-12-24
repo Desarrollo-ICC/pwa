@@ -216,7 +216,7 @@ export default function InfoPage({ params }: { params: Promise<{ page: string }>
 
       {(navBlocks.length > 1 || (NAV_PAGES.has(page) && loading)) && (
         <div className="bg-[#215732] sticky top-[85px] md:top-[85px] z-40" style={{ minHeight: 56, boxShadow: "0 2px 8px rgba(0,0,0,0.12)" }}>
-          <div className="flex items-center gap-[10px] h-[56px] md:h-auto overflow-x-auto no-scrollbar px-[30px] md:py-3 md:justify-center">
+          <div className="flex items-center gap-[10px] h-[56px] md:h-auto overflow-x-auto no-scrollbar px-[30px] md:py-3 md:[justify-content:safe_center]">
             {navBlocks.map(b => (
               <button
                 key={b.id}
